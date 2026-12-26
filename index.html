@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lemos Ops — Standalone Business Web Apps</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Hero */
+    header {
+      text-align: center;
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 { font-size: 2.25rem; margin-bottom: 0.75rem; }
+
+    .tagline {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #022c22;
+    }
+
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background-color: var(--surface); }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .card p { font-size: 0.95rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Lemos Ops</span>
+      <h1>Independent web apps built by a business-minded developer.</h1>
+      <p class="tagline">
+        Fast, standalone HTML/CSS/JS operational tools that run right in your browser using localStorage. Pay once, own the code, skip the monthly SaaS fees.
+      </p>
+      <div class="btn-group">
+        <a class="btn btn-primary" href="https://contra.com/YOUR-USERNAME" target="_blank" rel="noopener">Hire me on Contra</a>
+        <a class="btn btn-secondary" href="https://www.fiverr.com/YOUR-USERNAME" target="_blank" rel="noopener">View Fiverr Gigs</a>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- App 1 -->
+      <article class="card">
+        <div>
+          <div class="meta">Starting at $240 · Zero Monthly Fees</div>
+          <h2>Recipe Cost &amp; Profit Margin Engine</h2>
+          <p>
+            Calculate true unit costs, waste/overhead buffers, break-even points, and target profit markups—ideal for bakeries, cafés, and small food brands.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="demos/margin-engine.html" target="_blank" rel="noopener">Try Live Demo →</a>
+      </article>
+
+      <!-- App 2 -->
+      <article class="card">
+        <div>
+          <div class="meta">Starting at $210 · Zero Commission</div>
+          <h2>Zero-Fee Ordering Catalog</h2>
+          <p>
+            Mobile-first digital menu and cart that generates clean, shareable order summaries for WhatsApp or direct messaging—no marketplace cut.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="demos/ordering-catalog.html" target="_blank" rel="noopener">Try Live Demo →</a>
+      </article>
+
+      <!-- App 3 -->
+      <article class="card">
+        <div>
+          <div class="meta">Starting at $230 · No Backend Required</div>
+          <h2>Two-Panel Appointment Booking</h2>
+          <p>
+            Clients browse services and pricing side by side with live time-slot selection, automatic double-booking prevention, and confirmation tickets.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="demos/booking-app.html" target="_blank" rel="noopener">Try Live Demo →</a>
+      </article>
+    </main>
+
+    <footer>
+      Built by Lautaro Lemos · Lemos Ops · Standalone HTML, CSS &amp; JavaScript
+    </footer>
+  </div>
+</body>
+</html>
