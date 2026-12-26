@@ -1,0 +1,3152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier &amp; Groom — Appointment Booking &amp; Client Studio</title>
+  <!-- Load Tailwind CSS for responsive layout and modern utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean editorial and operational readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-color: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --accent-text: #4338ca;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .accent-bg {
+      background-color: var(--accent-color);
+    }
+
+    .accent-bg-hover:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .accent-text {
+      color: var(--accent-text);
+    }
+
+    .accent-soft-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    .accent-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    .ticket-perforation {
+      background-image: radial-gradient(circle at 8px 0, transparent 5px, #f8fafc 5.5px);
+      background-size: 16px 10px;
+      height: 10px;
+    }
+
+    .booking-panel-grid[data-active-panel="showcase"] #bookingPanel,
+    .booking-panel-grid[data-active-panel="booking"] #showcasePanel {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #confirmationModal,
+      #confirmationModal *,
+      #printableBookingCard,
+      #printableBookingCard * {
+        visibility: visible;
+      }
+      #confirmationModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #printableBookingCard {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- =======================================================================
+       TOP NAVIGATION HEADER
+       ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          id="headerLogoBox"
+          class="w-10 h-10 rounded-xl accent-bg text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs overflow-hidden border border-slate-200/70"
+        >
+          ✂️
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="headerBusinessName" class="font-bold text-base sm:text-lg text-slate-900 truncate">
+              Kova Studio &amp; Grooming
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium accent-soft-badge border">
+              Live Slot Booking
+            </span>
+          </div>
+          <p id="headerBusinessTagline" class="text-xs text-slate-500 truncate">
+            Precision cuts, skin rituals &amp; studio sessions • Instant slot lock
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons: Owner Schedule Manager & Client Configurator -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openOwnerModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-2xs transition cursor-pointer"
+        >
+          <span>📅</span>
+          <span class="hidden sm:inline">Owner Schedule</span>
+          <span class="sm:hidden">Owner</span>
+          <span
+            id="headerUpcomingCount"
+            class="inline-flex items-center justify-center min-w-[1.35rem] h-5 px-1.5 rounded-full text-xs font-bold accent-soft-badge border"
+          >
+            0
+          </span>
+        </button>
+
+        <button
+          id="openConfiguratorBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
+        >
+          <span>🛠️</span>
+          <span class="hidden md:inline">Client Configurator</span>
+          <span class="md:hidden">Builder</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN CONTENT (HERO + WORK GALLERY + SERVICES & LIVE BOOKING FLOW)
+       ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <nav aria-label="Booking steps" class="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+      <button
+        id="showcasePanelTab"
+        type="button"
+        aria-controls="showcasePanel"
+        aria-pressed="true"
+        class="booking-panel-tab rounded-xl px-3 py-2.5 text-left text-xs sm:text-sm font-bold transition"
+      >
+        <span class="block text-[10px] uppercase tracking-wider opacity-70">Panel 1</span>
+        Showcase &amp; Pricing
+      </button>
+      <button
+        id="bookingPanelTab"
+        type="button"
+        aria-controls="bookingPanel"
+        aria-pressed="false"
+        class="booking-panel-tab rounded-xl px-3 py-2.5 text-left text-xs sm:text-sm font-bold transition"
+      >
+        <span class="block text-[10px] uppercase tracking-wider opacity-70">Panel 2</span>
+        Date &amp; Slot Booking
+      </button>
+    </nav>
+
+    <div id="bookingPanels" class="booking-panel-grid" data-active-panel="showcase">
+      <section id="showcasePanel" aria-label="Showcase and pricing" class="min-w-0 space-y-8">
+    <!-- Hero Overview Banner -->
+    <section class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-1.5 max-w-2xl">
+        <p id="heroEyebrow" class="text-xs font-semibold uppercase tracking-wider accent-text">
+          Precision cuts, skin rituals &amp; studio sessions • Instant slot lock
+        </p>
+        <h2 id="heroHeadline" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          Choose your service, pick an open time, and lock your spot in seconds
+        </h2>
+        <p id="heroSubheadline" class="text-sm text-slate-600 leading-relaxed">
+          Browse real work samples, compare transparent prices and session durations, and book from a live schedule that automatically blocks taken slots and overlapping times.
+        </p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-1.5 shrink-0 lg:w-72">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-500">Hours</span>
+          <span id="heroHoursSummary" class="font-bold text-slate-800">09:00 – 19:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-500">Open Days</span>
+          <span id="heroDaysSummary" class="font-bold text-slate-800 text-right">Mon – Sat</span>
+        </div>
+        <div class="pt-1.5 border-t border-slate-200/80 flex items-center justify-between">
+          <span class="text-slate-500">Double-booking guard</span>
+          <span class="font-semibold accent-text">Duration-aware ✓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work Gallery Showcase -->
+    <section aria-labelledby="galleryHeading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">Portfolio &amp; Results</span>
+          <h2 id="galleryHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Recent Work Gallery
+          </h2>
+        </div>
+        <p class="text-xs text-slate-500">
+          Select a sample to carry its service directly into booking.
+        </p>
+      </div>
+
+      <div id="workGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Populated dynamically from services -->
+      </div>
+    </section>
+
+    <!-- Services Menu -->
+    <section aria-labelledby="bookingSectionHeading" class="space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="bookingSectionHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                1. Select a Service
+              </h2>
+              <p class="text-xs text-slate-500">
+                Prices, session durations, and real-time slot availability per service.
+              </p>
+            </div>
+
+            <div class="relative w-full sm:w-56 shrink-0">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+              <input
+                id="serviceSearchInput"
+                type="text"
+                placeholder="Search services..."
+                class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-400 accent-ring"
+              />
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="serviceCategoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Services Cards List -->
+        <div id="servicesListContainer" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+    </section>
+      </section>
+
+      <section id="bookingPanel" aria-label="Date and slot booking" tabindex="-1" class="min-w-0 lg:sticky lg:top-20">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">2. Pick Date &amp; Time</h2>
+              <div class="flex items-center gap-2">
+                <button id="changeServiceBtn" type="button" class="text-xs font-semibold accent-text hover:underline cursor-pointer">Change service</button>
+                <span id="selectedServiceDurationPill" class="text-xs font-bold accent-soft-badge border px-2.5 py-1 rounded-full">
+                  45 min
+                </span>
+              </div>
+            </div>
+            <p id="selectedServiceSummary" class="text-xs text-slate-600 mt-1">
+              Selected: <span class="font-bold text-slate-900">Signature Fade &amp; Beard Sculpt</span> • <span class="font-bold accent-text">$45.00</span>
+            </p>
+          </div>
+
+          <!-- Date Picker -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="bookingDateInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Appointment Date
+              </label>
+              <button
+                id="jumpToNextAvailableBtn"
+                type="button"
+                class="text-xs font-semibold accent-text hover:underline cursor-pointer"
+              >
+                Next open day →
+              </button>
+            </div>
+            <input
+              id="bookingDateInput"
+              type="date"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 accent-ring"
+            />
+            <p id="dateStatusBanner" class="mt-2 text-xs font-medium rounded-xl px-3 py-2 hidden"></p>
+          </div>
+
+          <!-- Live Time Slots Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Available Time Slots
+              </span>
+              <span id="slotCountLabel" class="text-xs font-semibold text-slate-500">
+                0 open
+              </span>
+            </div>
+
+            <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-0.5">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs accent-bg inline-block"></span>
+                Selected
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-white border border-slate-300 inline-block"></span>
+                Open
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-200 inline-block"></span>
+                Booked / Blocked / Overlap
+              </span>
+            </div>
+          </div>
+
+          <!-- Client Contact Details -->
+          <div class="border-t border-slate-100 pt-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              3. Your Booking Details
+            </h3>
+
+            <div>
+              <label for="clientNameInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Full Name <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="clientNameInput"
+                type="text"
+                placeholder="e.g., Daniel Rivera"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="clientPhoneInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Phone / WhatsApp <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="clientPhoneInput"
+                  type="tel"
+                  placeholder="+1 555 019 2834"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring"
+                />
+              </div>
+
+              <div>
+                <label for="clientEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Email (Optional)
+                </label>
+                <input
+                  id="clientEmailInput"
+                  type="email"
+                  placeholder="name@email.com"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="clientNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Notes or Preferences (Optional)
+              </label>
+              <textarea
+                id="clientNotesInput"
+                rows="2"
+                placeholder="Style notes, skin sensitivities, or arrival notes..."
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring resize-none"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Booking Summary & Confirm Button -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Date &amp; Window</span>
+              <span id="summaryDateTimeWindow" class="font-bold text-slate-900">Select a slot</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Duration</span>
+              <span id="summaryDurationText" class="font-semibold text-slate-800">45 mins</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
+              <span>Service Price</span>
+              <span id="summaryPriceText" class="accent-text">$45.00</span>
+            </div>
+          </div>
+
+          <p id="bookingValidationError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button
+            id="confirmBookingBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl text-sm font-extrabold accent-bg accent-bg-hover active:scale-[0.99] text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>✓</span>
+            <span>Confirm Appointment &amp; Lock Slot</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p id="footerBusinessNote">Kova Studio &amp; Grooming — Instant Appointment Booking</p>
+      <p>Use <span class="font-semibold text-slate-700">Owner Schedule</span> to manage bookings/blocks or <span class="font-semibold text-slate-700">Client Configurator</span> to customize for a client.</p>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       BOOKING CONFIRMATION TICKET / SUMMARY MODAL
+       ======================================================================= -->
+  <div
+    id="confirmationModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmationModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center"
+  >
+    <div id="printableBookingCard" class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="no-print px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>🎟️</span>
+          <h2 id="confirmationModalTitle" class="text-sm font-bold">Appointment Confirmed</h2>
+        </div>
+        <button
+          id="closeConfirmationBtn"
+          type="button"
+          aria-label="Close confirmation ticket"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 bg-slate-50/80">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <div class="text-center border-b border-dashed border-slate-300 pb-4">
+            <div id="confirmLogoBox" class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 mx-auto mb-2 flex items-center justify-center text-2xl overflow-hidden">
+              ✂️
+            </div>
+            <h3 id="confirmBusinessName" class="text-lg font-extrabold text-slate-900">Kova Studio &amp; Grooming</h3>
+            <div class="mt-2 flex items-center justify-center gap-2 text-xs">
+              <span id="confirmBookingCode" class="font-mono font-bold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-md">
+                #BKG-1001
+              </span>
+              <span class="font-bold accent-soft-badge border px-2.5 py-1 rounded-md">
+                Slot Locked ✓
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 text-xs border-b border-dashed border-slate-300 pb-4">
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Service</span>
+              <span id="confirmServiceName" class="font-bold text-slate-900 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Date</span>
+              <span id="confirmDateText" class="font-bold text-slate-900 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Time Window</span>
+              <span id="confirmTimeWindow" class="font-bold accent-text text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Duration</span>
+              <span id="confirmDurationText" class="font-semibold text-slate-800 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-400 font-semibold">Service Price</span>
+              <span id="confirmPriceText" class="font-extrabold text-slate-900 text-right">—</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs border-b border-dashed border-slate-300 pb-4">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Client Details</span>
+            <p id="confirmClientName" class="font-bold text-slate-800">—</p>
+            <p id="confirmClientContact" class="text-slate-600">—</p>
+            <p id="confirmClientNotes" class="hidden text-slate-600 italic bg-slate-50 border border-slate-200 rounded-lg p-2 mt-1"></p>
+          </div>
+
+          <p class="text-[11px] text-slate-500 text-center">
+            Please arrive 5 minutes early. This time slot is now blocked on the live calendar for other guests.
+          </p>
+        </div>
+        <div class="ticket-perforation opacity-80"></div>
+      </div>
+
+      <div class="no-print px-5 py-4 bg-white border-t border-slate-200 space-y-2.5">
+        <p id="confirmActionStatus" class="hidden text-xs font-semibold accent-soft-badge border rounded-lg px-3 py-2 text-center"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            id="printBookingTicketBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>Print Ticket</span>
+          </button>
+          <button
+            id="copyBookingSummaryBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Copy Summary</span>
+          </button>
+          <button
+            id="downloadBookingTicketBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold accent-bg accent-bg-hover text-white transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>⬇️</span>
+            <span>Save Ticket</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       OWNER BOOKINGS & SLOT MANAGER MODAL
+       ======================================================================= -->
+  <div
+    id="ownerModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ownerModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6"
+  >
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg">📅</span>
+          <div>
+            <h2 id="ownerModalTitle" class="text-sm sm:text-base font-bold">
+              Owner Bookings &amp; Manual Slot Manager
+            </h2>
+            <p class="text-xs text-slate-300">
+              Review appointments, cancel/release booked slots, or manually block off hours for walk-ins/breaks
+            </p>
+          </div>
+        </div>
+        <button
+          id="closeOwnerModalBtn"
+          type="button"
+          aria-label="Close owner schedule manager"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <!-- Manual Time Slot Block Form -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Manually Block Off a Time Window</h3>
+            <p class="text-xs text-slate-500">
+              Use this for phone bookings, staff breaks, or chair/room prep so online clients cannot pick that window.
+            </p>
+          </div>
+
+          <form id="manualBlockForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label for="blockDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Date <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="blockDateInput"
+                type="date"
+                required
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+              />
+            </div>
+
+            <div>
+              <label for="blockStartInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Start Time <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="blockStartInput"
+                type="time"
+                required
+                value="13:00"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+              />
+            </div>
+
+            <div>
+              <label for="blockEndInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                End Time <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="blockEndInput"
+                type="time"
+                required
+                value="14:00"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+              />
+            </div>
+
+            <div>
+              <label for="blockReasonInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Reason / Note
+              </label>
+              <input
+                id="blockReasonInput"
+                type="text"
+                placeholder="e.g., Lunch / Walk-in"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+              />
+            </div>
+
+            <div class="sm:col-span-4 flex justify-end pt-1">
+              <button
+                type="submit"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+              >
+                + Block Time Slot
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Active Manual Slot Blocks -->
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">
+            Manual Blocked Time Slots (<span id="ownerBlockedSlotsCount">0</span>)
+          </h3>
+          <div id="ownerBlockedSlotsList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Booked Appointments List -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">
+              Booked Appointments (<span id="ownerBookingsCount">0</span>)
+            </h3>
+            <span class="text-xs text-slate-500">
+              Canceling a booking immediately frees its time slot on the public calendar.
+            </span>
+          </div>
+          <div id="ownerBookingsList" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       CLIENT CONFIGURATOR MODAL (BRAND, LOGO, COLOR, CURRENCY, SERVICES, HOURS, BLOCKED DATES, EXPORT)
+       ======================================================================= -->
+  <div
+    id="configuratorModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="configuratorModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6"
+  >
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">🛠️</span>
+          <div class="min-w-0">
+            <h2 id="configuratorModalTitle" class="text-sm sm:text-base font-bold truncate">
+              Client Configurator — Tailor Booking App for Client
+            </h2>
+            <p class="text-xs text-slate-300 truncate">
+              Customize brand, services &amp; sample photos, business hours, and closed/blocked dates
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="resetDemoDataBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-rose-600 text-white transition cursor-pointer"
+          >
+            Reset Demo
+          </button>
+          <button
+            id="closeConfiguratorBtn"
+            type="button"
+            aria-label="Close configurator"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Configurator Tabs -->
+      <div class="px-5 sm:px-6 pt-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button
+          type="button"
+          data-cfg-tab="brand"
+          class="cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap cursor-pointer border-slate-900 text-slate-900 bg-white"
+        >
+          1. Brand &amp; Style
+        </button>
+        <button
+          type="button"
+          data-cfg-tab="services"
+          class="cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          2. Services &amp; Gallery
+        </button>
+        <button
+          type="button"
+          data-cfg-tab="schedule"
+          class="cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          3. Hours &amp; Blocked Dates
+        </button>
+        <button
+          type="button"
+          data-cfg-tab="export"
+          class="cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          4. Export Client Files
+        </button>
+      </div>
+
+      <!-- Configurator Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <!-- TAB 1: BRAND, LOGO, ACCENT COLOR & CURRENCY -->
+        <div id="cfgTab-brand" class="cfg-tab-panel space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Business Identity &amp; Currency</h3>
+
+              <div>
+                <label for="cfgBusinessNameInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Business Name
+                </label>
+                <input
+                  id="cfgBusinessNameInput"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cfgCurrencyInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Currency Symbol
+                  </label>
+                  <input
+                    id="cfgCurrencyInput"
+                    type="text"
+                    maxlength="6"
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                  />
+                </div>
+                <div>
+                  <label for="cfgBrandEmojiInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Fallback Icon Emoji
+                  </label>
+                  <input
+                    id="cfgBrandEmojiInput"
+                    type="text"
+                    maxlength="4"
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Accent Color
+                </label>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input
+                    id="cfgColorPicker"
+                    type="color"
+                    class="w-11 h-10 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer"
+                  />
+                  <input
+                    id="cfgColorHex"
+                    type="text"
+                    maxlength="7"
+                    class="w-28 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 accent-ring"
+                  />
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-accent-swatch="#4f46e5" aria-label="Indigo" class="accent-swatch w-6 h-6 rounded-full bg-indigo-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-accent-swatch="#0d9488" aria-label="Teal" class="accent-swatch w-6 h-6 rounded-full bg-teal-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-accent-swatch="#be185d" aria-label="Rose" class="accent-swatch w-6 h-6 rounded-full bg-pink-700 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-accent-swatch="#d97706" aria-label="Amber" class="accent-swatch w-6 h-6 rounded-full bg-amber-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-accent-swatch="#0f172a" aria-label="Slate Dark" class="accent-swatch w-6 h-6 rounded-full bg-slate-900 border border-white shadow-xs cursor-pointer"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Logo &amp; Hero Copy</h3>
+
+              <div class="flex items-center gap-4 bg-white border border-slate-200 rounded-xl p-3">
+                <div
+                  id="cfgLogoPreview"
+                  class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl overflow-hidden shrink-0"
+                >
+                  ✂️
+                </div>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label
+                      for="cfgLogoUpload"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition"
+                    >
+                      Upload Logo
+                    </label>
+                    <input id="cfgLogoUpload" type="file" accept="image/*" class="hidden" />
+                    <button
+                      id="cfgClearLogoBtn"
+                      type="button"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                    >
+                      Clear Logo
+                    </button>
+                  </div>
+                  <input
+                    id="cfgLogoUrlInput"
+                    type="text"
+                    placeholder="Or paste logo image URL (https://...)"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 accent-ring"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgTaglineInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Tagline
+                </label>
+                <input
+                  id="cfgTaglineInput"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div>
+                <label for="cfgHeadlineInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Hero Headline
+                </label>
+                <input
+                  id="cfgHeadlineInput"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div>
+                <label for="cfgSubheadlineInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Hero Subheadline
+                </label>
+                <textarea
+                  id="cfgSubheadlineInput"
+                  rows="2"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring resize-none"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              id="saveBrandSettingsBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+            >
+              Save Brand &amp; Style Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: SERVICES & WORK GALLERY MANAGER -->
+        <div id="cfgTab-services" class="cfg-tab-panel hidden space-y-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 id="serviceEditorTitle" class="text-sm font-extrabold text-slate-900">
+                  Add New Service &amp; Work Sample
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Duration sets how many consecutive time slots are automatically locked when a client books.
+                </p>
+              </div>
+              <button
+                id="cancelEditServiceBtn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            </div>
+
+            <form id="serviceEditorForm" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <input id="editServiceIdInput" type="hidden" />
+
+              <div class="lg:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="svcNameInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Service Name <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="svcNameInput"
+                      type="text"
+                      required
+                      placeholder="e.g., Deep Tissue Recovery Session"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+                  <div>
+                    <label for="svcCategoryInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Category <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="svcCategoryInput"
+                      type="text"
+                      required
+                      placeholder="e.g., Grooming, Wellness, Styling"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="svcPriceInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Price <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="svcPriceInput"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      placeholder="65.00"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="svcDurationInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Duration (mins) <span class="text-rose-500">*</span>
+                    </label>
+                    <select
+                      id="svcDurationInput"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    >
+                      <option value="15">15 mins</option>
+                      <option value="30">30 mins</option>
+                      <option value="45" selected>45 mins</option>
+                      <option value="60">60 mins</option>
+                      <option value="90">90 mins</option>
+                      <option value="120">120 mins</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="svcEmojiInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Icon Emoji
+                    </label>
+                    <input
+                      id="svcEmojiInput"
+                      type="text"
+                      maxlength="4"
+                      value="✨"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="svcDescriptionInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    id="svcDescriptionInput"
+                    rows="2"
+                    placeholder="What is included during this appointment..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring resize-none"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                <div>
+                  <span class="block text-xs font-semibold text-slate-700 mb-2">
+                    Work Sample Photo (Gallery &amp; Card)
+                  </span>
+                  <div class="flex items-center gap-3">
+                    <div
+                      id="svcSamplePreview"
+                      class="w-20 h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-3xl overflow-hidden shrink-0"
+                    >
+                      ✨
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <label
+                        for="svcSampleUpload"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition"
+                      >
+                        <span>📷 Upload Sample</span>
+                      </label>
+                      <input id="svcSampleUpload" type="file" accept="image/*" class="hidden" />
+                      <button
+                        id="svcClearSampleBtn"
+                        type="button"
+                        class="block text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                      >
+                        Use Emoji Placeholder
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="svcSampleUrlInput" class="block text-xs font-semibold text-slate-600 mb-1">
+                    Or Sample Image URL
+                  </label>
+                  <input
+                    id="svcSampleUrlInput"
+                    type="text"
+                    placeholder="https://..."
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 accent-ring"
+                  />
+                </div>
+
+                <button
+                  id="submitServiceFormBtn"
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                >
+                  + Save Service
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">
+              Configured Services (<span id="cfgServicesCount">0</span>)
+            </h3>
+            <div id="cfgServicesList" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BUSINESS HOURS, OPEN DAYS & BLOCKED DATES -->
+        <div id="cfgTab-schedule" class="cfg-tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Business Hours &amp; Slot Interval</h3>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cfgOpenTimeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Opening Time
+                  </label>
+                  <input
+                    id="cfgOpenTimeInput"
+                    type="time"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                  />
+                </div>
+
+                <div>
+                  <label for="cfgCloseTimeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Closing Time
+                  </label>
+                  <input
+                    id="cfgCloseTimeInput"
+                    type="time"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgSlotIntervalSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Calendar Slot Step (minutes)
+                </label>
+                <select
+                  id="cfgSlotIntervalSelect"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                >
+                  <option value="15">Every 15 minutes</option>
+                  <option value="30">Every 30 minutes</option>
+                  <option value="60">Every 60 minutes</option>
+                </select>
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-slate-700 mb-2">
+                  Open Days of the Week
+                </span>
+                <div id="openDaysCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <!-- Populated dynamically (0=Sun .. 6=Sat) -->
+                </div>
+              </div>
+
+              <button
+                id="saveHoursSettingsBtn"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+              >
+                Save Hours &amp; Open Days
+              </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Blocked / Closed Full Dates</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Block holidays, vacations, or private studio days so no slots can be booked on those dates.
+                </p>
+              </div>
+
+              <form id="addBlockedDateForm" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="newBlockedDateInput"
+                  type="date"
+                  required
+                  class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+                />
+                <input
+                  id="newBlockedDateReasonInput"
+                  type="text"
+                  placeholder="Reason (e.g., Holiday / Studio Event)"
+                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 accent-ring"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer shrink-0"
+                >
+                  Block Date
+                </button>
+              </form>
+
+              <div id="blockedDatesList" class="space-y-2 max-h-60 overflow-y-auto">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: EXPORT PRE-CONFIGURED HTML & JSON CONFIG -->
+        <div id="cfgTab-export" class="cfg-tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">JSON Configuration</h3>
+                  <p class="text-xs text-slate-500">Save, back up, or import client settings &amp; schedule state.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    id="copyConfigJsonBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                  >
+                    Copy JSON
+                  </button>
+                  <button
+                    id="downloadConfigJsonBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                  >
+                    Download .json
+                  </button>
+                </div>
+              </div>
+
+              <textarea
+                id="configJsonTextarea"
+                rows="10"
+                readonly
+                class="w-full p-3 rounded-xl bg-white border border-slate-300 text-[11px] font-mono text-slate-700 focus:outline-none"
+              ></textarea>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-semibold text-slate-700">Restore from file:</span>
+                <label
+                  for="importConfigJsonInput"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 cursor-pointer transition"
+                >
+                  Import .json
+                </label>
+                <input id="importConfigJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Export Pre-Configured Client HTML</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Exports a single standalone <code class="text-slate-800 font-semibold">.html</code> file with this client's brand, logo, accent color, services, work samples, business hours, and blocked dates baked in.
+                </p>
+                <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1 text-slate-600">
+                  <p><span class="font-semibold text-slate-800">Business:</span> <span id="exportMetaBusiness">—</span></p>
+                  <p><span class="font-semibold text-slate-800">Services:</span> <span id="exportMetaServices">—</span></p>
+                  <p><span class="font-semibold text-slate-800">Hours &amp; Blocked Dates:</span> <span id="exportMetaSchedule">—</span></p>
+                </div>
+                <p id="exportActionFeedback" class="hidden text-xs font-semibold accent-soft-badge border rounded-lg px-3 py-2"></p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                <button
+                  id="copyClientHtmlBtn"
+                  type="button"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                >
+                  📋 Copy Client HTML
+                </button>
+                <button
+                  id="downloadClientHtmlBtn"
+                  type="button"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                >
+                  ⬇️ Download Client .html
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div
+    id="toastNotification"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-slate-700"
+  >
+    <span id="toastMessageText">Saved</span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DEFAULT DATA, DATE/TIME HELPERS & PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'ag_booking_studio_state_v1';
+
+    const DAY_LABELS = [
+      { idx: 0, short: 'Sun', name: 'Sunday' },
+      { idx: 1, short: 'Mon', name: 'Monday' },
+      { idx: 2, short: 'Tue', name: 'Tuesday' },
+      { idx: 3, short: 'Wed', name: 'Wednesday' },
+      { idx: 4, short: 'Thu', name: 'Thursday' },
+      { idx: 5, short: 'Fri', name: 'Friday' },
+      { idx: 6, short: 'Sat', name: 'Saturday' }
+    ];
+
+    function toIsoDateOffset(daysFromToday) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + daysFromToday);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function createDefaultData() {
+      const day1 = toIsoDateOffset(1);
+      const day2 = toIsoDateOffset(2);
+      const day4 = toIsoDateOffset(4);
+
+      return {
+        brand: {
+          businessName: 'Kova Studio & Grooming',
+          emoji: '✂️',
+          logoUrl: '',
+          accentColor: '#4f46e5',
+          currency: '$',
+          tagline: 'Precision cuts, skin rituals & studio sessions • Instant slot lock',
+          headline: 'Choose your service, pick an open time, and lock your spot in seconds',
+          subheadline:
+            'Browse real work samples, compare transparent prices and session durations, and book from a live schedule that automatically blocks taken slots and overlapping times.'
+        },
+        schedule: {
+          openTime: '09:00',
+          closeTime: '18:30',
+          slotIntervalMinutes: 30,
+          openDays: [1, 2, 3, 4, 5, 6], // Mon - Sat
+          blockedDates: [
+            { id: 'bdate-1', date: day4, reason: 'Private Editorial Shoot' }
+          ]
+        },
+        services: [
+          {
+            id: 'svc-1',
+            name: 'Signature Fade & Beard Sculpt',
+            category: 'Barbershop',
+            price: 45,
+            durationMinutes: 45,
+            emoji: '💈',
+            sampleImageUrl: '',
+            description: 'Tailored skin or taper fade, hot towel razor line-up, and conditioned beard sculpting.'
+          },
+          {
+            id: 'svc-2',
+            name: 'Express Refresh Cut',
+            category: 'Barbershop',
+            price: 30,
+            durationMinutes: 30,
+            emoji: '✂️',
+            sampleImageUrl: '',
+            description: 'Clean scissor or clipper maintenance cut finished with styling paste and neck shave.'
+          },
+          {
+            id: 'svc-3',
+            name: 'Hydra-Glow Facial Ritual',
+            category: 'Skin & Wellness',
+            price: 75,
+            durationMinutes: 60,
+            emoji: '✨',
+            sampleImageUrl: '',
+            description: 'Gentle enzymatic exfoliation, ultrasonic hydration infusion, and lymphatic facial massage.'
+          },
+          {
+            id: 'svc-4',
+            name: 'Full Styling & Color Consult',
+            category: 'Styling',
+            price: 95,
+            durationMinutes: 90,
+            emoji: '🪞',
+            sampleImageUrl: '',
+            description: 'One-on-one session covering look planning, tone/finish selection, and full precision execution.'
+          }
+        ],
+        bookings: [
+          {
+            id: 'bkg-101',
+            code: '#BKG-101',
+            serviceId: 'svc-1',
+            serviceName: 'Signature Fade & Beard Sculpt',
+            date: day1,
+            startMinutes: timeToMinutes('10:00'),
+            durationMinutes: 45,
+            price: 45,
+            clientName: 'Mateo Silva',
+            clientPhone: '+1 555 014 8821',
+            clientEmail: 'mateo@example.com',
+            notes: 'Medium fade, natural beard cheek line.',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'bkg-102',
+            code: '#BKG-102',
+            serviceId: 'svc-3',
+            serviceName: 'Hydra-Glow Facial Ritual',
+            date: day1,
+            startMinutes: timeToMinutes('14:00'),
+            durationMinutes: 60,
+            price: 75,
+            clientName: 'Camila Rojas',
+            clientPhone: '+1 555 019 3340',
+            clientEmail: 'camila@example.com',
+            notes: 'Sensitive skin preference.',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'bkg-103',
+            code: '#BKG-103',
+            serviceId: 'svc-4',
+            serviceName: 'Full Styling & Color Consult',
+            date: day2,
+            startMinutes: timeToMinutes('11:00'),
+            durationMinutes: 90,
+            price: 95,
+            clientName: 'Lucas Mendez',
+            clientPhone: '+1 555 017 6612',
+            clientEmail: '',
+            notes: '',
+            createdAt: new Date().toISOString()
+          }
+        ],
+        manualBlocks: [
+          {
+            id: 'mblock-1',
+            date: day1,
+            startMinutes: timeToMinutes('12:00'),
+            endMinutes: timeToMinutes('13:00'),
+            reason: 'Team Lunch & Sanitize'
+          }
+        ]
+      };
+    }
+
+    const DEFAULT_APP_DATA = createDefaultData();
+
+    const appState = {
+      data: cloneObj(DEFAULT_APP_DATA),
+      selectedCategory: 'All',
+      serviceSearch: '',
+      selectedServiceId: 'svc-1',
+      selectedDate: toIsoDateOffset(1),
+      selectedStartMinutes: null,
+      lastConfirmedBooking: null,
+      draftBrandLogoUrl: '',
+      draftServiceSampleUrl: ''
+    };
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+      } catch (err) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          parsed.brand &&
+          parsed.schedule &&
+          Array.isArray(parsed.services) &&
+          Array.isArray(parsed.bookings) &&
+          Array.isArray(parsed.manualBlocks)
+        ) {
+          appState.data = {
+            brand: { ...DEFAULT_APP_DATA.brand, ...parsed.brand },
+            schedule: { ...DEFAULT_APP_DATA.schedule, ...parsed.schedule },
+            services: parsed.services,
+            bookings: parsed.bookings,
+            manualBlocks: parsed.manualBlocks
+          };
+        }
+      } catch (err) {
+        appState.data = createDefaultData();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. TIME, FORMATTING & OVERLAP / AVAILABILITY ENGINE
+     * =========================================================================
+     */
+    function timeToMinutes(timeStr) {
+      if (!timeStr || typeof timeStr !== 'string') return 540;
+      const parts = timeStr.split(':');
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (Number.isNaN(h) || Number.isNaN(m)) return 540;
+      return h * 60 + m;
+    }
+
+    function minutesToTime24(totalMins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatMinutesAmPm(totalMins) {
+      const clamped = Math.max(0, Math.round(totalMins));
+      const h24 = Math.floor(clamped / 60) % 24;
+      const m = clamped % 60;
+      const period = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function formatFriendlyDate(isoDateStr) {
+      if (!isoDateStr) return '—';
+      const parts = isoDateStr.split('-').map(Number);
+      if (parts.length !== 3) return isoDateStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+      try {
+        return d.toLocaleDateString(undefined, {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      } catch (err) {
+        return isoDateStr;
+      }
+    }
+
+    function getDayOfWeekFromIso(isoDateStr) {
+      const parts = (isoDateStr || '').split('-').map(Number);
+      if (parts.length !== 3) return 1;
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0).getDay();
+    }
+
+    function formatCurrency(amount) {
+      const num = Number(amount);
+      const safe = Number.isFinite(num) ? num : 0;
+      const sym = appState.data.brand.currency || '$';
+      return `${sym}${safe.toFixed(2)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getPlaceholderImg(label, w = 400, h = 260) {
+      const text = encodeURIComponent(String(label || 'Work Sample').slice(0, 20));
+      return `https://placehold.co/${w}x${h}/e2e8f0/1e293b?text=${text}`;
+    }
+
+    function renderMediaBox(boxEl, imageUrl, emoji, altText, imgClass = 'w-full h-full object-cover') {
+      if (!boxEl) return;
+      const cleanUrl = String(imageUrl || '').trim();
+      if (cleanUrl) {
+        const fallback = getPlaceholderImg(altText, 240, 240);
+        boxEl.innerHTML = `<img src="${escapeHtml(cleanUrl)}" alt="${escapeHtml(altText)}" class="${imgClass}" onerror="this.onerror=null;this.src='${fallback}';" />`;
+      } else {
+        boxEl.innerHTML = `<span class="select-none" role="img" aria-label="${escapeHtml(altText)}">${escapeHtml(emoji || '✨')}</span>`;
+      }
+    }
+
+    function getSelectedService() {
+      if (appState.data.services.length === 0) return null;
+      const found = appState.data.services.find((s) => s.id === appState.selectedServiceId);
+      if (found) return found;
+      appState.selectedServiceId = appState.data.services[0].id;
+      return appState.data.services[0];
+    }
+
+    function getBlockedDateEntry(isoDateStr) {
+      return (appState.data.schedule.blockedDates || []).find((b) => b.date === isoDateStr) || null;
+    }
+
+    function isDayOpenForBooking(isoDateStr) {
+      if (!isoDateStr) return false;
+      if (getBlockedDateEntry(isoDateStr)) return false;
+      const dayIdx = getDayOfWeekFromIso(isoDateStr);
+      const openDays = Array.isArray(appState.data.schedule.openDays)
+        ? appState.data.schedule.openDays
+        : [1, 2, 3, 4, 5];
+      return openDays.includes(dayIdx);
+    }
+
+    /**
+     * Checks whether a proposed [startMin, endMin) appointment interval collides
+     * with any existing booking or manual block on the same date.
+     */
+    function findSlotConflictReason(isoDateStr, startMin, durationMinutes, closeMin) {
+      const endMin = startMin + durationMinutes;
+      if (endMin > closeMin) {
+        return 'Exceeds closing time';
+      }
+
+      const dayBookings = appState.data.bookings.filter((b) => b.date === isoDateStr);
+      for (let i = 0; i < dayBookings.length; i += 1) {
+        const b = dayBookings[i];
+        const bStart = Number(b.startMinutes);
+        const bEnd = bStart + Number(b.durationMinutes || 30);
+        if (startMin < bEnd && endMin > bStart) {
+          return `Booked (${formatMinutesAmPm(bStart)}–${formatMinutesAmPm(bEnd)})`;
+        }
+      }
+
+      const dayBlocks = appState.data.manualBlocks.filter((m) => m.date === isoDateStr);
+      for (let i = 0; i < dayBlocks.length; i += 1) {
+        const m = dayBlocks[i];
+        const mStart = Number(m.startMinutes);
+        const mEnd = Number(m.endMinutes);
+        if (startMin < mEnd && endMin > mStart) {
+          return m.reason ? `Blocked: ${m.reason}` : 'Blocked by owner';
+        }
+      }
+
+      return null;
+    }
+
+    /**
+     * Builds all candidate time slots for a given date & service duration.
+     */
+    function computeSlotsForDate(isoDateStr, durationMinutes) {
+      const sched = appState.data.schedule;
+      const openMin = timeToMinutes(sched.openTime);
+      const closeMin = timeToMinutes(sched.closeTime);
+      const step = Math.max(15, parseInt(sched.slotIntervalMinutes, 10) || 30);
+
+      if (!isDayOpenForBooking(isoDateStr) || closeMin <= openMin) {
+        return [];
+      }
+
+      const slots = [];
+      for (let t = openMin; t + durationMinutes <= closeMin; t += step) {
+        const conflictReason = findSlotConflictReason(isoDateStr, t, durationMinutes, closeMin);
+        slots.push({
+          startMinutes: t,
+          endMinutes: t + durationMinutes,
+          label: formatMinutesAmPm(t),
+          rangeLabel: `${formatMinutesAmPm(t)} – ${formatMinutesAmPm(t + durationMinutes)}`,
+          available: !conflictReason,
+          reason: conflictReason || ''
+        });
+      }
+      return slots;
+    }
+
+    function findNextAvailableDate(fromIsoDate, durationMinutes) {
+      for (let offset = 0; offset <= 30; offset += 1) {
+        const baseParts = (fromIsoDate || toIsoDateOffset(0)).split('-').map(Number);
+        const candidate = new Date(baseParts[0], baseParts[1] - 1, baseParts[2] + offset, 12, 0, 0);
+        const iso = `${candidate.getFullYear()}-${String(candidate.getMonth() + 1).padStart(2, '0')}-${String(candidate.getDate()).padStart(2, '0')}`;
+        const slots = computeSlotsForDate(iso, durationMinutes);
+        if (slots.some((s) => s.available)) {
+          return iso;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * =========================================================================
+     * 3. THEME, TOAST & UI RENDERING
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastNotification');
+      const txt = document.getElementById('toastMessageText');
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function isValidHex(hex) {
+      return /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim());
+    }
+
+    function shadeHex(hex, deltaPercent) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, ((num >> 16) & 0xff) + Math.round(2.55 * deltaPercent)));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + Math.round(2.55 * deltaPercent)));
+      const b = Math.min(255, Math.max(0, (num & 0xff) + Math.round(2.55 * deltaPercent)));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function applyBrandTheme() {
+      const hex = isValidHex(appState.data.brand.accentColor)
+        ? appState.data.brand.accentColor
+        : '#4f46e5';
+      const hover = shadeHex(hex, -12);
+      document.documentElement.style.setProperty('--accent-color', hex);
+      document.documentElement.style.setProperty('--accent-hover', hover);
+      document.documentElement.style.setProperty('--accent-text', hover);
+      document.documentElement.style.setProperty('--accent-soft', `${hex}14`);
+      document.documentElement.style.setProperty('--accent-border', `${hex}40`);
+    }
+
+    function formatOpenDaysSummary(openDays) {
+      const sorted = [...(openDays || [])].sort((a, b) => a - b);
+      if (sorted.length === 0) return 'Closed';
+      if (sorted.length === 7) return 'Every day';
+      return sorted
+        .map((idx) => {
+          const item = DAY_LABELS.find((d) => d.idx === idx);
+          return item ? item.short : '';
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    function renderHeaderAndHero() {
+      const brand = appState.data.brand;
+      const sched = appState.data.schedule;
+
+      document.title = `${brand.businessName} — Appointment Booking`;
+      document.getElementById('headerBusinessName').textContent = brand.businessName;
+      document.getElementById('headerBusinessTagline').textContent = brand.tagline;
+      document.getElementById('heroEyebrow').textContent = brand.tagline;
+      document.getElementById('heroHeadline').textContent = brand.headline;
+      document.getElementById('heroSubheadline').textContent = brand.subheadline;
+      document.getElementById('footerBusinessNote').textContent = `${brand.businessName} — Live Appointment Booking`;
+
+      const logoBox = document.getElementById('headerLogoBox');
+      if (brand.logoUrl && brand.logoUrl.trim()) {
+        logoBox.className =
+          'w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden border border-slate-200 shadow-2xs';
+        renderMediaBox(logoBox, brand.logoUrl, brand.emoji, brand.businessName, 'w-full h-full object-contain p-0.5');
+      } else {
+        logoBox.className =
+          'w-10 h-10 rounded-xl accent-bg text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs';
+        logoBox.textContent = brand.emoji || '✂️';
+      }
+
+      const openFormatted = formatMinutesAmPm(timeToMinutes(sched.openTime));
+      const closeFormatted = formatMinutesAmPm(timeToMinutes(sched.closeTime));
+      document.getElementById('heroHoursSummary').textContent = `${openFormatted} – ${closeFormatted}`;
+      document.getElementById('heroDaysSummary').textContent = formatOpenDaysSummary(sched.openDays);
+      document.getElementById('headerUpcomingCount').textContent = appState.data.bookings.length;
+    }
+
+    function renderWorkGallery() {
+      const grid = document.getElementById('workGalleryGrid');
+      const services = appState.data.services;
+
+      if (services.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">No work samples configured yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = services
+        .map((svc) => {
+          const isSelected = svc.id === appState.selectedServiceId;
+          const hasPhoto = Boolean(svc.sampleImageUrl && svc.sampleImageUrl.trim());
+          const fallback = getPlaceholderImg(svc.name, 400, 260);
+          const visual = hasPhoto
+            ? `<img src="${escapeHtml(svc.sampleImageUrl.trim())}" alt="${escapeHtml(svc.name)} sample" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.src='${fallback}';" />`
+            : `<span class="text-4xl select-none">${escapeHtml(svc.emoji || '✨')}</span>`;
+
+          return `
+            <button
+              type="button"
+              data-gallery-svc-id="${escapeHtml(svc.id)}"
+              class="gallery-card-btn group text-left bg-white border ${
+                isSelected ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200 hover:border-slate-300'
+              } rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col"
+            >
+              <div class="relative h-36 w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+                ${visual}
+                <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 border border-slate-200">
+                  ${escapeHtml(svc.category)}
+                </span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col justify-between w-full">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(svc.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${svc.durationMinutes} min • ${formatCurrency(svc.price)}</p>
+                </div>
+                <span class="mt-2.5 text-xs font-bold accent-text inline-flex items-center gap-1">
+                  ${isSelected ? '✓ Selected for booking' : 'Book this service →'}
+                </span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.gallery-card-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectServiceForBooking(btn.dataset.gallerySvcId);
+          switchBookingPanel('booking');
+        });
+      });
+    }
+
+    function renderServiceCategoryFilters() {
+      const container = document.getElementById('serviceCategoryFilters');
+      const uniqueCats = Array.from(
+        new Set(appState.data.services.map((s) => s.category).filter(Boolean))
+      );
+      const cats = ['All', ...uniqueCats];
+
+      if (!cats.includes(appState.selectedCategory)) {
+        appState.selectedCategory = 'All';
+      }
+
+      container.innerHTML = cats
+        .map((cat) => {
+          const active = appState.selectedCategory === cat;
+          const cls = active
+            ? 'bg-slate-900 text-white border-slate-900'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          return `
+            <button
+              type="button"
+              data-svc-cat="${escapeHtml(cat)}"
+              class="svc-cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${cls}"
+            >
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.svc-cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.selectedCategory = btn.dataset.svcCat;
+          renderServiceCategoryFilters();
+          renderServicesList();
+        });
+      });
+    }
+
+    function renderServicesList() {
+      const container = document.getElementById('servicesListContainer');
+      const q = appState.serviceSearch.trim().toLowerCase();
+
+      const filtered = appState.data.services.filter((svc) => {
+        const matchesCat =
+          appState.selectedCategory === 'All' || svc.category === appState.selectedCategory;
+        const matchesQuery =
+          !q ||
+          svc.name.toLowerCase().includes(q) ||
+          (svc.description || '').toLowerCase().includes(q) ||
+          (svc.category || '').toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">No services match your filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((svc) => {
+          const isSelected = svc.id === appState.selectedServiceId;
+          const hasPhoto = Boolean(svc.sampleImageUrl && svc.sampleImageUrl.trim());
+          const fallback = getPlaceholderImg(svc.name, 140, 140);
+          const thumb = hasPhoto
+            ? `<img src="${escapeHtml(svc.sampleImageUrl.trim())}" alt="${escapeHtml(svc.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />`
+            : `<span class="text-2xl">${escapeHtml(svc.emoji || '✨')}</span>`;
+
+          return `
+            <div
+              data-select-svc-id="${escapeHtml(svc.id)}"
+              class="service-card bg-white border ${
+                isSelected ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200 hover:border-slate-300'
+              } rounded-2xl p-4 flex items-start justify-between gap-4 transition cursor-pointer shadow-2xs"
+            >
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div class="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  ${thumb}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(svc.name)}</h3>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      ${escapeHtml(svc.category)}
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                    ${escapeHtml(svc.description || '')}
+                  </p>
+                  <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
+                    <span>⏱ ${svc.durationMinutes} mins</span>
+                    <span class="font-extrabold text-sm accent-text">${formatCurrency(svc.price)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${
+                  isSelected
+                    ? 'accent-bg text-white'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                }"
+              >
+                ${isSelected ? 'Selected ✓' : 'Book This'}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.service-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectServiceForBooking(card.dataset.selectSvcId);
+          switchBookingPanel('booking');
+        });
+      });
+    }
+
+    function selectServiceForBooking(serviceId) {
+      appState.selectedServiceId = serviceId;
+      appState.selectedStartMinutes = null;
+      clearBookingValidation();
+      renderWorkGallery();
+      renderServicesList();
+      renderBookingCalendarPanel();
+    }
+
+    function switchBookingPanel(panelName, shouldScroll = true) {
+      const panels = document.getElementById('bookingPanels');
+      panels.dataset.activePanel = panelName;
+
+      const showcaseTab = document.getElementById('showcasePanelTab');
+      const bookingTab = document.getElementById('bookingPanelTab');
+      [[showcaseTab, 'showcase'], [bookingTab, 'booking']].forEach(([tab, name]) => {
+        const active = name === panelName;
+        tab.setAttribute('aria-pressed', String(active));
+        tab.className = `booking-panel-tab rounded-xl px-3 py-2.5 text-left text-xs sm:text-sm font-bold transition ${
+          active ? 'accent-bg text-white shadow-sm' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+        }`;
+      });
+
+      if (shouldScroll) {
+        const target = document.getElementById(panelName === 'booking' ? 'bookingPanel' : 'showcasePanel');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. LIVE SCHEDULE CALENDAR & BOOKING SUBMISSION
+     * =========================================================================
+     */
+    function renderBookingCalendarPanel() {
+      const svc = getSelectedService();
+      const dateInput = document.getElementById('bookingDateInput');
+      if (!appState.selectedDate) {
+        appState.selectedDate = toIsoDateOffset(1);
+      }
+      dateInput.value = appState.selectedDate;
+
+      if (!svc) {
+        document.getElementById('selectedServiceSummary').textContent = 'No service available';
+        document.getElementById('timeSlotsGrid').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('selectedServiceDurationPill').textContent = `${svc.durationMinutes} min`;
+      document.getElementById('selectedServiceSummary').innerHTML =
+        `Selected: <span class="font-bold text-slate-900">${escapeHtml(svc.name)}</span> • <span class="font-bold accent-text">${formatCurrency(svc.price)}</span>`;
+      document.getElementById('summaryDurationText').textContent = `${svc.durationMinutes} mins`;
+      document.getElementById('summaryPriceText').textContent = formatCurrency(svc.price);
+
+      const statusBanner = document.getElementById('dateStatusBanner');
+      const blockedEntry = getBlockedDateEntry(appState.selectedDate);
+      const dayIdx = getDayOfWeekFromIso(appState.selectedDate);
+      const dayObj = DAY_LABELS.find((d) => d.idx === dayIdx);
+      const isOpenDay = Array.isArray(appState.data.schedule.openDays)
+        ? appState.data.schedule.openDays.includes(dayIdx)
+        : true;
+
+      if (blockedEntry) {
+        statusBanner.className =
+          'mt-2 text-xs font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+        statusBanner.textContent = `Closed / Blocked date${blockedEntry.reason ? `: ${blockedEntry.reason}` : ''}. Pick another date.`;
+        statusBanner.classList.remove('hidden');
+      } else if (!isOpenDay) {
+        statusBanner.className =
+          'mt-2 text-xs font-semibold rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200';
+        statusBanner.textContent = `Business is closed on ${dayObj ? dayObj.name + 's' : 'this day'}. Choose an open day.`;
+        statusBanner.classList.remove('hidden');
+      } else {
+        statusBanner.classList.add('hidden');
+      }
+
+      const slots = computeSlotsForDate(appState.selectedDate, svc.durationMinutes);
+      const openSlotsCount = slots.filter((s) => s.available).length;
+      document.getElementById('slotCountLabel').textContent = `${openSlotsCount} open`;
+
+      // If previously selected slot is no longer available on this date/service, clear it
+      if (appState.selectedStartMinutes !== null) {
+        const stillValid = slots.some(
+          (s) => s.startMinutes === appState.selectedStartMinutes && s.available
+        );
+        if (!stillValid) {
+          appState.selectedStartMinutes = null;
+        }
+      }
+
+      const grid = document.getElementById('timeSlotsGrid');
+      if (slots.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">No bookable time slots on this date.</div>`;
+      } else {
+        grid.innerHTML = slots
+          .map((slot) => {
+            const isPicked = slot.available && slot.startMinutes === appState.selectedStartMinutes;
+            if (!slot.available) {
+              return `
+                <button
+                  type="button"
+                  disabled
+                  title="${escapeHtml(slot.reason)}"
+                  class="py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed"
+                >
+                  ${escapeHtml(slot.label)}
+                </button>
+              `;
+            }
+
+            return `
+              <button
+                type="button"
+                data-slot-mins="${slot.startMinutes}"
+                class="time-slot-btn py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  isPicked
+                    ? 'accent-bg text-white border-transparent shadow-xs'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                }"
+              >
+                ${escapeHtml(slot.label)}
+              </button>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.time-slot-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.selectedStartMinutes = Number(btn.dataset.slotMins);
+            clearBookingValidation();
+            renderBookingCalendarPanel();
+          });
+        });
+      }
+
+      const windowSummaryEl = document.getElementById('summaryDateTimeWindow');
+      if (appState.selectedStartMinutes !== null) {
+        const startM = appState.selectedStartMinutes;
+        const endM = startM + svc.durationMinutes;
+        windowSummaryEl.textContent = `${formatFriendlyDate(appState.selectedDate)} • ${formatMinutesAmPm(startM)}–${formatMinutesAmPm(endM)}`;
+      } else {
+        windowSummaryEl.textContent = 'Select an open time slot';
+      }
+    }
+
+    function clearBookingValidation() {
+      const el = document.getElementById('bookingValidationError');
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+
+    function showBookingValidation(msg) {
+      const el = document.getElementById('bookingValidationError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handleConfirmBooking() {
+      const svc = getSelectedService();
+      if (!svc) {
+        showBookingValidation('Please select a service first.');
+        return;
+      }
+      if (!appState.selectedDate) {
+        showBookingValidation('Please select an appointment date.');
+        return;
+      }
+      if (appState.selectedStartMinutes === null) {
+        showBookingValidation('Please pick an available time slot.');
+        return;
+      }
+
+      const clientName = document.getElementById('clientNameInput').value.trim();
+      const clientPhone = document.getElementById('clientPhoneInput').value.trim();
+      const clientEmail = document.getElementById('clientEmailInput').value.trim();
+      const notes = document.getElementById('clientNotesInput').value.trim();
+
+      if (!clientName) {
+        showBookingValidation('Please enter your full name.');
+        return;
+      }
+      if (!clientPhone) {
+        showBookingValidation('Please enter your phone or WhatsApp number.');
+        return;
+      }
+
+      // Final conflict guard before saving
+      const closeMin = timeToMinutes(appState.data.schedule.closeTime);
+      const conflict = findSlotConflictReason(
+        appState.selectedDate,
+        appState.selectedStartMinutes,
+        svc.durationMinutes,
+        closeMin
+      );
+      if (conflict || !isDayOpenForBooking(appState.selectedDate)) {
+        showBookingValidation(`That slot is no longer available (${conflict || 'Closed date'}). Please pick another time.`);
+        appState.selectedStartMinutes = null;
+        renderBookingCalendarPanel();
+        return;
+      }
+
+      const bookingCode = `#BKG-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newBooking = {
+        id: `bkg-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+        code: bookingCode,
+        serviceId: svc.id,
+        serviceName: svc.name,
+        date: appState.selectedDate,
+        startMinutes: appState.selectedStartMinutes,
+        durationMinutes: svc.durationMinutes,
+        price: svc.price,
+        clientName,
+        clientPhone,
+        clientEmail,
+        notes,
+        createdAt: new Date().toISOString()
+      };
+
+      appState.data.bookings.push(newBooking);
+      appState.selectedStartMinutes = null;
+      appState.lastConfirmedBooking = newBooking;
+
+      saveStateToStorage();
+      renderHeaderAndHero();
+      renderBookingCalendarPanel();
+
+      document.getElementById('clientNameInput').value = '';
+      document.getElementById('clientPhoneInput').value = '';
+      document.getElementById('clientEmailInput').value = '';
+      document.getElementById('clientNotesInput').value = '';
+      clearBookingValidation();
+
+      openConfirmationModal(newBooking);
+      showToast(`Booked ${bookingCode} & locked slot`);
+    }
+
+    /**
+     * =========================================================================
+     * 5. CONFIRMATION TICKET MODAL (PRINT, COPY & SAVE)
+     * =========================================================================
+     */
+    function buildBookingPlainText(booking) {
+      const brand = appState.data.brand;
+      const startStr = formatMinutesAmPm(booking.startMinutes);
+      const endStr = formatMinutesAmPm(booking.startMinutes + booking.durationMinutes);
+      const lines = [
+        `==============================`,
+        `${brand.businessName.toUpperCase()}`,
+        `APPOINTMENT TICKET ${booking.code}`,
+        `==============================`,
+        `Service: ${booking.serviceName}`,
+        `Date: ${formatFriendlyDate(booking.date)} (${booking.date})`,
+        `Time: ${startStr} - ${endStr} (${booking.durationMinutes} mins)`,
+        `Price: ${formatCurrency(booking.price)}`,
+        `------------------------------`,
+        `Client: ${booking.clientName}`,
+        `Phone: ${booking.clientPhone}`
+      ];
+      if (booking.clientEmail) lines.push(`Email: ${booking.clientEmail}`);
+      if (booking.notes) lines.push(`Notes: ${booking.notes}`);
+      lines.push(`Status: Confirmed & Slot Locked`);
+      lines.push(`==============================`);
+      return lines.join('\n');
+    }
+
+    function openConfirmationModal(booking) {
+      const brand = appState.data.brand;
+      renderMediaBox(
+        document.getElementById('confirmLogoBox'),
+        brand.logoUrl,
+        brand.emoji,
+        brand.businessName,
+        'w-full h-full object-contain p-0.5'
+      );
+
+      const startStr = formatMinutesAmPm(booking.startMinutes);
+      const endStr = formatMinutesAmPm(booking.startMinutes + booking.durationMinutes);
+
+      document.getElementById('confirmBusinessName').textContent = brand.businessName;
+      document.getElementById('confirmBookingCode').textContent = booking.code;
+      document.getElementById('confirmServiceName').textContent = booking.serviceName;
+      document.getElementById('confirmDateText').textContent = formatFriendlyDate(booking.date);
+      document.getElementById('confirmTimeWindow').textContent = `${startStr} – ${endStr}`;
+      document.getElementById('confirmDurationText').textContent = `${booking.durationMinutes} mins`;
+      document.getElementById('confirmPriceText').textContent = formatCurrency(booking.price);
+      document.getElementById('confirmClientName').textContent = booking.clientName;
+      document.getElementById('confirmClientContact').textContent =
+        `${booking.clientPhone}${booking.clientEmail ? ` • ${booking.clientEmail}` : ''}`;
+
+      const notesEl = document.getElementById('confirmClientNotes');
+      if (booking.notes) {
+        notesEl.textContent = `Notes: ${booking.notes}`;
+        notesEl.classList.remove('hidden');
+      } else {
+        notesEl.classList.add('hidden');
+      }
+
+      document.getElementById('confirmActionStatus').classList.add('hidden');
+      document.getElementById('confirmationModal').classList.remove('hidden');
+    }
+
+    function setConfirmationFeedback(msg) {
+      const el = document.getElementById('confirmActionStatus');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function copyToClipboardFallback(text, onOk, onErr) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) onOk();
+        else onErr();
+      } catch (e) {
+        onErr();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. OWNER BOOKINGS & MANUAL SLOT MANAGER
+     * =========================================================================
+     */
+    function openOwnerModal() {
+      document.getElementById('blockDateInput').value = appState.selectedDate || toIsoDateOffset(1);
+      renderOwnerManagerLists();
+      document.getElementById('ownerModal').classList.remove('hidden');
+    }
+
+    function closeOwnerModal() {
+      document.getElementById('ownerModal').classList.add('hidden');
+    }
+
+    function renderOwnerManagerLists() {
+      const blocks = appState.data.manualBlocks || [];
+      const bookings = [...(appState.data.bookings || [])].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.startMinutes - b.startMinutes;
+      });
+
+      document.getElementById('ownerBlockedSlotsCount').textContent = blocks.length;
+      document.getElementById('ownerBookingsCount').textContent = bookings.length;
+
+      const blocksContainer = document.getElementById('ownerBlockedSlotsList');
+      if (blocks.length === 0) {
+        blocksContainer.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-500">No manual time blocks active.</div>`;
+      } else {
+        blocksContainer.innerHTML = blocks
+          .map(
+            (blk) => `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="text-xs">
+                  <span class="font-bold text-slate-900">${escapeHtml(formatFriendlyDate(blk.date))}</span>
+                  <span class="mx-1.5 text-slate-400">•</span>
+                  <span class="font-semibold accent-text">${formatMinutesAmPm(blk.startMinutes)} – ${formatMinutesAmPm(blk.endMinutes)}</span>
+                  ${blk.reason ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">${escapeHtml(blk.reason)}</span>` : ''}
+                </div>
+                <button
+                  type="button"
+                  data-remove-block-id="${escapeHtml(blk.id)}"
+                  class="remove-block-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0"
+                >
+                  Unblock
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        blocksContainer.querySelectorAll('.remove-block-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.removeBlockId;
+            appState.data.manualBlocks = appState.data.manualBlocks.filter((m) => m.id !== id);
+            saveStateToStorage();
+            renderOwnerManagerLists();
+            renderBookingCalendarPanel();
+            showToast('Removed manual time block');
+          });
+        });
+      }
+
+      const bookingsContainer = document.getElementById('ownerBookingsList');
+      if (bookings.length === 0) {
+        bookingsContainer.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-500">No appointments booked yet.</div>`;
+      } else {
+        bookingsContainer.innerHTML = bookings
+          .map((bkg) => {
+            const startStr = formatMinutesAmPm(bkg.startMinutes);
+            const endStr = formatMinutesAmPm(bkg.startMinutes + bkg.durationMinutes);
+            return `
+              <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 text-xs min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${escapeHtml(bkg.code)}</span>
+                    <span class="font-bold text-sm text-slate-900">${escapeHtml(bkg.serviceName)}</span>
+                    <span class="font-bold accent-text">${formatCurrency(bkg.price)}</span>
+                  </div>
+                  <p class="font-semibold text-slate-700">
+                    📅 ${escapeHtml(formatFriendlyDate(bkg.date))} • ⏰ ${startStr} – ${endStr} (${bkg.durationMinutes} min)
+                  </p>
+                  <p class="text-slate-500">
+                    👤 ${escapeHtml(bkg.clientName)} • 📞 ${escapeHtml(bkg.clientPhone)}
+                    ${bkg.notes ? ` • <span class="italic">"${escapeHtml(bkg.notes)}"</span>` : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-cancel-bkg-id="${escapeHtml(bkg.id)}"
+                  class="cancel-bkg-btn px-3 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer shrink-0 self-end sm:self-center"
+                >
+                  Cancel &amp; Free Slot
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        bookingsContainer.querySelectorAll('.cancel-bkg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.cancelBkgId;
+            const target = appState.data.bookings.find((b) => b.id === id);
+            appState.data.bookings = appState.data.bookings.filter((b) => b.id !== id);
+            saveStateToStorage();
+            renderHeaderAndHero();
+            renderOwnerManagerLists();
+            renderBookingCalendarPanel();
+            showToast(`Canceled ${target ? target.code : 'booking'} & freed slot`);
+          });
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. CLIENT CONFIGURATOR MODAL (BRAND, SERVICES, HOURS/DATES, EXPORT)
+     * =========================================================================
+     */
+    function switchConfiguratorTab(tabName) {
+      document.querySelectorAll('.cfg-tab-btn').forEach((btn) => {
+        const active = btn.dataset.cfgTab === tabName;
+        btn.className = active
+          ? 'cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap cursor-pointer border-slate-900 text-slate-900 bg-white'
+          : 'cfg-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800';
+      });
+
+      document.querySelectorAll('.cfg-tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `cfgTab-${tabName}`);
+      });
+
+      if (tabName === 'brand') syncBrandTab();
+      if (tabName === 'services') renderCfgServicesList();
+      if (tabName === 'schedule') syncScheduleTab();
+      if (tabName === 'export') refreshExportPanel();
+    }
+
+    function openConfiguratorModal() {
+      switchConfiguratorTab('brand');
+      document.getElementById('configuratorModal').classList.remove('hidden');
+    }
+
+    function closeConfiguratorModal() {
+      document.getElementById('configuratorModal').classList.add('hidden');
+    }
+
+    /* --- Tab 1: Brand & Style --- */
+    function syncBrandTab() {
+      const b = appState.data.brand;
+      document.getElementById('cfgBusinessNameInput').value = b.businessName;
+      document.getElementById('cfgCurrencyInput').value = b.currency;
+      document.getElementById('cfgBrandEmojiInput').value = b.emoji;
+      document.getElementById('cfgColorPicker').value = b.accentColor || '#4f46e5';
+      document.getElementById('cfgColorHex').value = b.accentColor || '#4f46e5';
+      appState.draftBrandLogoUrl = b.logoUrl || '';
+      document.getElementById('cfgLogoUrlInput').value = b.logoUrl || '';
+      renderMediaBox(
+        document.getElementById('cfgLogoPreview'),
+        appState.draftBrandLogoUrl,
+        b.emoji,
+        b.businessName,
+        'w-full h-full object-contain p-1'
+      );
+      document.getElementById('cfgTaglineInput').value = b.tagline;
+      document.getElementById('cfgHeadlineInput').value = b.headline;
+      document.getElementById('cfgSubheadlineInput').value = b.subheadline;
+    }
+
+    function saveBrandTabChanges() {
+      const hexRaw = document.getElementById('cfgColorHex').value.trim();
+      const hexPick = document.getElementById('cfgColorPicker').value;
+      const chosenHex = isValidHex(hexRaw) ? hexRaw : hexPick;
+
+      appState.data.brand = {
+        ...appState.data.brand,
+        businessName:
+          document.getElementById('cfgBusinessNameInput').value.trim() ||
+          DEFAULT_APP_DATA.brand.businessName,
+        currency: document.getElementById('cfgCurrencyInput').value.trim() || '$',
+        emoji: document.getElementById('cfgBrandEmojiInput').value.trim() || '✂️',
+        accentColor: chosenHex,
+        logoUrl: appState.draftBrandLogoUrl.trim(),
+        tagline:
+          document.getElementById('cfgTaglineInput').value.trim() || DEFAULT_APP_DATA.brand.tagline,
+        headline:
+          document.getElementById('cfgHeadlineInput').value.trim() || DEFAULT_APP_DATA.brand.headline,
+        subheadline:
+          document.getElementById('cfgSubheadlineInput').value.trim() ||
+          DEFAULT_APP_DATA.brand.subheadline
+      };
+
+      saveStateToStorage();
+      applyBrandTheme();
+      renderHeaderAndHero();
+      renderWorkGallery();
+      renderServicesList();
+      renderBookingCalendarPanel();
+      showToast('Brand & style updated');
+    }
+
+    /* --- Tab 2: Services & Work Gallery --- */
+    function updateServiceSamplePreview() {
+      const emoji = document.getElementById('svcEmojiInput').value.trim() || '✨';
+      const name = document.getElementById('svcNameInput').value.trim() || 'Service Sample';
+      renderMediaBox(
+        document.getElementById('svcSamplePreview'),
+        appState.draftServiceSampleUrl,
+        emoji,
+        name,
+        'w-full h-full object-cover'
+      );
+    }
+
+    function resetServiceEditorForm() {
+      document.getElementById('editServiceIdInput').value = '';
+      document.getElementById('serviceEditorTitle').textContent = 'Add New Service & Work Sample';
+      document.getElementById('submitServiceFormBtn').textContent = '+ Save Service';
+      document.getElementById('cancelEditServiceBtn').classList.add('hidden');
+      document.getElementById('svcNameInput').value = '';
+      document.getElementById('svcCategoryInput').value = '';
+      document.getElementById('svcPriceInput').value = '';
+      document.getElementById('svcDurationInput').value = '45';
+      document.getElementById('svcEmojiInput').value = '✨';
+      document.getElementById('svcDescriptionInput').value = '';
+      document.getElementById('svcSampleUrlInput').value = '';
+      document.getElementById('svcSampleUpload').value = '';
+      appState.draftServiceSampleUrl = '';
+      updateServiceSamplePreview();
+    }
+
+    function loadServiceIntoEditor(svcId) {
+      const svc = appState.data.services.find((s) => s.id === svcId);
+      if (!svc) return;
+      document.getElementById('editServiceIdInput').value = svc.id;
+      document.getElementById('serviceEditorTitle').textContent = `Editing: ${svc.name}`;
+      document.getElementById('submitServiceFormBtn').textContent = 'Update Service';
+      document.getElementById('cancelEditServiceBtn').classList.remove('hidden');
+      document.getElementById('svcNameInput').value = svc.name;
+      document.getElementById('svcCategoryInput').value = svc.category;
+      document.getElementById('svcPriceInput').value = svc.price;
+      document.getElementById('svcDurationInput').value = String(svc.durationMinutes || 45);
+      document.getElementById('svcEmojiInput').value = svc.emoji || '✨';
+      document.getElementById('svcDescriptionInput').value = svc.description || '';
+      const sample = svc.sampleImageUrl || '';
+      appState.draftServiceSampleUrl = sample;
+      document.getElementById('svcSampleUrlInput').value = sample.startsWith('data:')
+        ? '(Uploaded sample image)'
+        : sample;
+      updateServiceSamplePreview();
+    }
+
+    function renderCfgServicesList() {
+      const container = document.getElementById('cfgServicesList');
+      const list = appState.data.services;
+      document.getElementById('cfgServicesCount').textContent = list.length;
+
+      container.innerHTML = list
+        .map((svc) => {
+          const hasPhoto = Boolean(svc.sampleImageUrl && svc.sampleImageUrl.trim());
+          const fallback = getPlaceholderImg(svc.name, 100, 100);
+          const thumb = hasPhoto
+            ? `<img src="${escapeHtml(svc.sampleImageUrl.trim())}" alt="${escapeHtml(svc.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />`
+            : `<span class="text-xl">${escapeHtml(svc.emoji || '✨')}</span>`;
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  ${thumb}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(svc.name)}</p>
+                  <p class="text-xs text-slate-500">
+                    ${escapeHtml(svc.category)} • ${svc.durationMinutes} min • <span class="font-bold text-slate-800">${formatCurrency(svc.price)}</span>
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-edit-svc="${escapeHtml(svc.id)}"
+                  class="edit-svc-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  data-del-svc="${escapeHtml(svc.id)}"
+                  class="del-svc-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.edit-svc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadServiceIntoEditor(btn.dataset.editSvc);
+          document.getElementById('serviceEditorForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      container.querySelectorAll('.del-svc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delSvc;
+          appState.data.services = appState.data.services.filter((s) => s.id !== id);
+          if (appState.selectedServiceId === id) {
+            appState.selectedServiceId = appState.data.services[0] ? appState.data.services[0].id : '';
+          }
+          saveStateToStorage();
+          renderCfgServicesList();
+          renderWorkGallery();
+          renderServiceCategoryFilters();
+          renderServicesList();
+          renderBookingCalendarPanel();
+          showToast('Service removed');
+        });
+      });
+    }
+
+    /* --- Tab 3: Business Hours, Open Days & Blocked Dates --- */
+    function syncScheduleTab() {
+      const sched = appState.data.schedule;
+      document.getElementById('cfgOpenTimeInput').value = sched.openTime || '09:00';
+      document.getElementById('cfgCloseTimeInput').value = sched.closeTime || '18:30';
+      document.getElementById('cfgSlotIntervalSelect').value = String(sched.slotIntervalMinutes || 30);
+
+      const daysContainer = document.getElementById('openDaysCheckboxes');
+      const openSet = new Set(sched.openDays || []);
+      daysContainer.innerHTML = DAY_LABELS.map(
+        (d) => `
+          <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              value="${d.idx}"
+              ${openSet.has(d.idx) ? 'checked' : ''}
+              class="open-day-cb rounded accent-slate-900"
+            />
+            <span>${d.short}</span>
+          </label>
+        `
+      ).join('');
+
+      renderBlockedDatesList();
+    }
+
+    function renderBlockedDatesList() {
+      const container = document.getElementById('blockedDatesList');
+      const blocked = [...(appState.data.schedule.blockedDates || [])].sort((a, b) =>
+        a.date.localeCompare(b.date)
+      );
+
+      if (blocked.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-500">No blocked full dates added.</div>`;
+        return;
+      }
+
+      container.innerHTML = blocked
+        .map(
+          (item) => `
+            <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(formatFriendlyDate(item.date))}</span>
+                ${item.reason ? `<span class="text-slate-500 ml-1.5">— ${escapeHtml(item.reason)}</span>` : ''}
+              </div>
+              <button
+                type="button"
+                data-unblock-date-id="${escapeHtml(item.id)}"
+                class="unblock-date-btn text-rose-600 hover:underline font-bold cursor-pointer"
+              >
+                Remove
+              </button>
+            </div>
+          `
+        )
+        .join('');
+
+      container.querySelectorAll('.unblock-date-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.unblockDateId;
+          appState.data.schedule.blockedDates = appState.data.schedule.blockedDates.filter(
+            (b) => b.id !== id
+          );
+          saveStateToStorage();
+          renderBlockedDatesList();
+          renderBookingCalendarPanel();
+          showToast('Removed blocked date');
+        });
+      });
+    }
+
+    /* --- Tab 4: Export Pre-Configured HTML & JSON Config --- */
+    function refreshExportPanel() {
+      document.getElementById('configJsonTextarea').value = JSON.stringify(appState.data, null, 2);
+      document.getElementById('exportMetaBusiness').textContent = appState.data.brand.businessName;
+      document.getElementById('exportMetaServices').textContent = `${appState.data.services.length} services`;
+      document.getElementById('exportMetaSchedule').textContent =
+        `${appState.data.schedule.openTime}–${appState.data.schedule.closeTime} • ${(appState.data.schedule.blockedDates || []).length} blocked dates`;
+      document.getElementById('exportActionFeedback').classList.add('hidden');
+    }
+
+    function setExportFeedback(msg) {
+      const el = document.getElementById('exportActionFeedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function buildStandaloneClientHtml() {
+      const currentHtml = `<!DOCTYPE html>\n${document.documentElement.outerHTML}`;
+      const serialized = JSON.stringify(appState.data, null, 2);
+      const startToken = 'const DEFAULT_APP_DATA = createDefaultData();';
+      const endToken = '    const appState = {';
+      const sIdx = currentHtml.indexOf(startToken);
+      const eIdx = currentHtml.indexOf(endToken);
+
+      if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+        return (
+          currentHtml.slice(0, sIdx) +
+          `const DEFAULT_APP_DATA = ${serialized};\n\n` +
+          currentHtml.slice(eIdx)
+        );
+      }
+      return currentHtml;
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT LISTENERS & BOOTSTRAP
+     * =========================================================================
+     */
+    function readUploadedImage(file, cb) {
+      if (!file) return;
+      try {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') cb(reader.result);
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('Unable to read image file');
+      }
+    }
+
+    function bindAllEvents() {
+      // Service search & date selection
+      document.getElementById('showcasePanelTab').addEventListener('click', () => {
+        switchBookingPanel('showcase');
+      });
+      document.getElementById('bookingPanelTab').addEventListener('click', () => {
+        switchBookingPanel('booking');
+      });
+      document.getElementById('changeServiceBtn').addEventListener('click', () => {
+        switchBookingPanel('showcase');
+      });
+
+      document.getElementById('serviceSearchInput').addEventListener('input', (e) => {
+        appState.serviceSearch = e.target.value;
+        renderServicesList();
+      });
+
+      document.getElementById('bookingDateInput').addEventListener('change', (e) => {
+        appState.selectedDate = e.target.value || toIsoDateOffset(0);
+        appState.selectedStartMinutes = null;
+        clearBookingValidation();
+        renderBookingCalendarPanel();
+      });
+
+      document.getElementById('jumpToNextAvailableBtn').addEventListener('click', () => {
+        const svc = getSelectedService();
+        const dur = svc ? svc.durationMinutes : 30;
+        const nextIso = findNextAvailableDate(appState.selectedDate, dur);
+        if (nextIso) {
+          appState.selectedDate = nextIso;
+          appState.selectedStartMinutes = null;
+          clearBookingValidation();
+          renderBookingCalendarPanel();
+          showToast(`Jumped to ${formatFriendlyDate(nextIso)}`);
+        } else {
+          showToast('No open slots found in the next 30 days');
+        }
+      });
+
+      document.getElementById('confirmBookingBtn').addEventListener('click', handleConfirmBooking);
+
+      // Confirmation Ticket Modal
+      document.getElementById('closeConfirmationBtn').addEventListener('click', () => {
+        document.getElementById('confirmationModal').classList.add('hidden');
+      });
+      document.getElementById('confirmationModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmationModal') {
+          document.getElementById('confirmationModal').classList.add('hidden');
+        }
+      });
+      document.getElementById('printBookingTicketBtn').addEventListener('click', () => {
+        try {
+          window.print();
+        } catch (err) {
+          setConfirmationFeedback('Print dialog unavailable in this view.');
+        }
+      });
+      document.getElementById('copyBookingSummaryBtn').addEventListener('click', () => {
+        if (!appState.lastConfirmedBooking) return;
+        copyToClipboardFallback(
+          buildBookingPlainText(appState.lastConfirmedBooking),
+          () => setConfirmationFeedback('Booking summary copied to clipboard!'),
+          () => setConfirmationFeedback('Copy restricted in preview.')
+        );
+      });
+      document.getElementById('downloadBookingTicketBtn').addEventListener('click', () => {
+        if (!appState.lastConfirmedBooking) return;
+        try {
+          const b = appState.lastConfirmedBooking;
+          triggerDownload(
+            `Booking-${b.code.replace(/[^a-zA-Z0-9_-]/g, '')}.txt`,
+            buildBookingPlainText(b),
+            'text/plain;charset=utf-8'
+          );
+          setConfirmationFeedback('Booking ticket downloaded!');
+        } catch (err) {
+          setConfirmationFeedback('Download blocked in preview.');
+        }
+      });
+
+      // Owner Modal & Manual Block Form
+      document.getElementById('openOwnerModalBtn').addEventListener('click', openOwnerModal);
+      document.getElementById('closeOwnerModalBtn').addEventListener('click', closeOwnerModal);
+      document.getElementById('ownerModal').addEventListener('click', (e) => {
+        if (e.target.id === 'ownerModal') closeOwnerModal();
+      });
+
+      document.getElementById('manualBlockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById('blockDateInput').value;
+        const startMin = timeToMinutes(document.getElementById('blockStartInput').value);
+        const endMin = timeToMinutes(document.getElementById('blockEndInput').value);
+        const reason = document.getElementById('blockReasonInput').value.trim();
+
+        if (!dateVal || endMin <= startMin) {
+          showToast('End time must be later than start time');
+          return;
+        }
+
+        appState.data.manualBlocks.push({
+          id: `mblock-${Date.now()}`,
+          date: dateVal,
+          startMinutes: startMin,
+          endMinutes: endMin,
+          reason
+        });
+        document.getElementById('blockReasonInput').value = '';
+        saveStateToStorage();
+        renderOwnerManagerLists();
+        renderBookingCalendarPanel();
+        showToast('Blocked time slot on calendar');
+      });
+
+      // Configurator Modal & Tabs
+      document.getElementById('openConfiguratorBtn').addEventListener('click', openConfiguratorModal);
+      document.getElementById('closeConfiguratorBtn').addEventListener('click', closeConfiguratorModal);
+      document.getElementById('configuratorModal').addEventListener('click', (e) => {
+        if (e.target.id === 'configuratorModal') closeConfiguratorModal();
+      });
+
+      document.querySelectorAll('.cfg-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchConfiguratorTab(btn.dataset.cfgTab));
+      });
+
+      document.getElementById('resetDemoDataBtn').addEventListener('click', () => {
+        appState.data = createDefaultData();
+        appState.selectedServiceId = appState.data.services[0] ? appState.data.services[0].id : '';
+        appState.selectedDate = toIsoDateOffset(1);
+        appState.selectedStartMinutes = null;
+        saveStateToStorage();
+        applyBrandTheme();
+        renderHeaderAndHero();
+        renderWorkGallery();
+        renderServiceCategoryFilters();
+        renderServicesList();
+        renderBookingCalendarPanel();
+        switchConfiguratorTab('brand');
+        showToast('Restored default demo data');
+      });
+
+      // Brand tab controls
+      const picker = document.getElementById('cfgColorPicker');
+      const hexBox = document.getElementById('cfgColorHex');
+      picker.addEventListener('input', (e) => {
+        hexBox.value = e.target.value;
+      });
+      hexBox.addEventListener('input', (e) => {
+        if (isValidHex(e.target.value.trim())) picker.value = e.target.value.trim();
+      });
+      document.querySelectorAll('.accent-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          picker.value = btn.dataset.accentSwatch;
+          hexBox.value = btn.dataset.accentSwatch;
+        });
+      });
+
+      document.getElementById('cfgLogoUpload').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        readUploadedImage(f, (dataUrl) => {
+          appState.draftBrandLogoUrl = dataUrl;
+          document.getElementById('cfgLogoUrlInput').value = '(Uploaded logo file)';
+          renderMediaBox(
+            document.getElementById('cfgLogoPreview'),
+            appState.draftBrandLogoUrl,
+            document.getElementById('cfgBrandEmojiInput').value.trim() || '✂️',
+            'Logo preview',
+            'w-full h-full object-contain p-1'
+          );
+        });
+      });
+
+      document.getElementById('cfgLogoUrlInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val !== '(Uploaded logo file)') {
+          appState.draftBrandLogoUrl = val;
+          renderMediaBox(
+            document.getElementById('cfgLogoPreview'),
+            appState.draftBrandLogoUrl,
+            document.getElementById('cfgBrandEmojiInput').value.trim() || '✂️',
+            'Logo preview',
+            'w-full h-full object-contain p-1'
+          );
+        }
+      });
+
+      document.getElementById('cfgClearLogoBtn').addEventListener('click', () => {
+        appState.draftBrandLogoUrl = '';
+        document.getElementById('cfgLogoUrlInput').value = '';
+        document.getElementById('cfgLogoUpload').value = '';
+        renderMediaBox(
+          document.getElementById('cfgLogoPreview'),
+          '',
+          document.getElementById('cfgBrandEmojiInput').value.trim() || '✂️',
+          'Logo preview',
+          'w-full h-full object-contain p-1'
+        );
+      });
+
+      document.getElementById('saveBrandSettingsBtn').addEventListener('click', saveBrandTabChanges);
+
+      // Services & Gallery tab controls
+      document.getElementById('svcSampleUpload').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        readUploadedImage(f, (dataUrl) => {
+          appState.draftServiceSampleUrl = dataUrl;
+          document.getElementById('svcSampleUrlInput').value = '(Uploaded sample image)';
+          updateServiceSamplePreview();
+        });
+      });
+
+      document.getElementById('svcSampleUrlInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val !== '(Uploaded sample image)') {
+          appState.draftServiceSampleUrl = val;
+          updateServiceSamplePreview();
+        }
+      });
+
+      document.getElementById('svcEmojiInput').addEventListener('input', updateServiceSamplePreview);
+      document.getElementById('svcNameInput').addEventListener('input', updateServiceSamplePreview);
+      document.getElementById('svcClearSampleBtn').addEventListener('click', () => {
+        appState.draftServiceSampleUrl = '';
+        document.getElementById('svcSampleUrlInput').value = '';
+        document.getElementById('svcSampleUpload').value = '';
+        updateServiceSamplePreview();
+      });
+
+      document.getElementById('cancelEditServiceBtn').addEventListener('click', resetServiceEditorForm);
+
+      document.getElementById('serviceEditorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editServiceIdInput').value.trim();
+        const name = document.getElementById('svcNameInput').value.trim();
+        const category = document.getElementById('svcCategoryInput').value.trim() || 'General';
+        const price = parseFloat(document.getElementById('svcPriceInput').value);
+        const durationMinutes = parseInt(document.getElementById('svcDurationInput').value, 10) || 45;
+        const emoji = document.getElementById('svcEmojiInput').value.trim() || '✨';
+        const description = document.getElementById('svcDescriptionInput').value.trim();
+        const urlInput = document.getElementById('svcSampleUrlInput').value.trim();
+
+        let sampleImageUrl = appState.draftServiceSampleUrl.trim();
+        if (!sampleImageUrl && urlInput && urlInput !== '(Uploaded sample image)') {
+          sampleImageUrl = urlInput;
+        }
+
+        if (!name) return;
+        const safePrice = Number.isFinite(price) && price >= 0 ? price : 0;
+
+        if (editId) {
+          const existing = appState.data.services.find((s) => s.id === editId);
+          if (existing) {
+            existing.name = name;
+            existing.category = category;
+            existing.price = safePrice;
+            existing.durationMinutes = durationMinutes;
+            existing.emoji = emoji;
+            existing.description = description;
+            existing.sampleImageUrl = sampleImageUrl;
+          }
+          showToast(`Updated "${name}"`);
+        } else {
+          const created = {
+            id: `svc-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+            name,
+            category,
+            price: safePrice,
+            durationMinutes,
+            emoji,
+            sampleImageUrl,
+            description
+          };
+          appState.data.services.push(created);
+          if (!appState.selectedServiceId) appState.selectedServiceId = created.id;
+          showToast(`Added "${name}"`);
+        }
+
+        saveStateToStorage();
+        resetServiceEditorForm();
+        renderCfgServicesList();
+        renderWorkGallery();
+        renderServiceCategoryFilters();
+        renderServicesList();
+        renderBookingCalendarPanel();
+      });
+
+      // Hours & Blocked Dates tab controls
+      document.getElementById('saveHoursSettingsBtn').addEventListener('click', () => {
+        const openTime = document.getElementById('cfgOpenTimeInput').value || '09:00';
+        const closeTime = document.getElementById('cfgCloseTimeInput').value || '18:30';
+        const step = parseInt(document.getElementById('cfgSlotIntervalSelect').value, 10) || 30;
+        const checkedDays = Array.from(document.querySelectorAll('.open-day-cb:checked')).map((cb) =>
+          Number(cb.value)
+        );
+
+        if (timeToMinutes(closeTime) <= timeToMinutes(openTime)) {
+          showToast('Closing time must be after opening time');
+          return;
+        }
+
+        appState.data.schedule.openTime = openTime;
+        appState.data.schedule.closeTime = closeTime;
+        appState.data.schedule.slotIntervalMinutes = step;
+        appState.data.schedule.openDays = checkedDays;
+        appState.selectedStartMinutes = null;
+
+        saveStateToStorage();
+        renderHeaderAndHero();
+        renderBookingCalendarPanel();
+        showToast('Saved business hours & open days');
+      });
+
+      document.getElementById('addBlockedDateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById('newBlockedDateInput').value;
+        const reason = document.getElementById('newBlockedDateReasonInput').value.trim();
+        if (!dateVal) return;
+
+        const list = appState.data.schedule.blockedDates || [];
+        if (list.some((item) => item.date === dateVal)) {
+          showToast('That date is already blocked');
+          return;
+        }
+
+        list.push({
+          id: `bdate-${Date.now()}`,
+          date: dateVal,
+          reason
+        });
+        appState.data.schedule.blockedDates = list;
+        document.getElementById('newBlockedDateReasonInput').value = '';
+        if (appState.selectedDate === dateVal) {
+          appState.selectedStartMinutes = null;
+        }
+        saveStateToStorage();
+        renderBlockedDatesList();
+        renderBookingCalendarPanel();
+        showToast(`Blocked ${formatFriendlyDate(dateVal)}`);
+      });
+
+      // Export tab controls
+      document.getElementById('copyConfigJsonBtn').addEventListener('click', () => {
+        copyToClipboardFallback(
+          JSON.stringify(appState.data, null, 2),
+          () => setExportFeedback('JSON config copied to clipboard.'),
+          () => setExportFeedback('Copy restricted in preview.')
+        );
+      });
+
+      document.getElementById('downloadConfigJsonBtn').addEventListener('click', () => {
+        try {
+          const slug = (appState.data.brand.businessName || 'client-booking')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+          triggerDownload(
+            `${slug || 'client-booking'}-config.json`,
+            JSON.stringify(appState.data, null, 2),
+            'application/json;charset=utf-8'
+          );
+          setExportFeedback('Downloaded JSON configuration.');
+        } catch (err) {
+          setExportFeedback('Download blocked in preview.');
+        }
+      });
+
+      document.getElementById('importConfigJsonInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !parsed.brand || !parsed.schedule || !Array.isArray(parsed.services)) {
+              setExportFeedback('Invalid JSON structure.');
+              return;
+            }
+            appState.data = {
+              brand: { ...DEFAULT_APP_DATA.brand, ...parsed.brand },
+              schedule: { ...DEFAULT_APP_DATA.schedule, ...parsed.schedule },
+              services: parsed.services,
+              bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+              manualBlocks: Array.isArray(parsed.manualBlocks) ? parsed.manualBlocks : []
+            };
+            appState.selectedServiceId = appState.data.services[0] ? appState.data.services[0].id : '';
+            appState.selectedStartMinutes = null;
+            saveStateToStorage();
+            applyBrandTheme();
+            renderHeaderAndHero();
+            renderWorkGallery();
+            renderServiceCategoryFilters();
+            renderServicesList();
+            renderBookingCalendarPanel();
+            refreshExportPanel();
+            setExportFeedback('Imported JSON config successfully!');
+          } catch (err) {
+            setExportFeedback('Could not parse JSON file.');
+          }
+        };
+        reader.readAsText(f);
+        e.target.value = '';
+      });
+
+      document.getElementById('copyClientHtmlBtn').addEventListener('click', () => {
+        copyToClipboardFallback(
+          buildStandaloneClientHtml(),
+          () => setExportFeedback('Standalone client HTML copied to clipboard!'),
+          () => setExportFeedback('Copy restricted in preview. Use Download Client .html.')
+        );
+      });
+
+      document.getElementById('downloadClientHtmlBtn').addEventListener('click', () => {
+        try {
+          const slug = (appState.data.brand.businessName || 'client-booking')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+          triggerDownload(
+            `${slug || 'client-booking'}-appointment-app.html`,
+            buildStandaloneClientHtml(),
+            'text/html;charset=utf-8'
+          );
+          setExportFeedback('Downloaded pre-configured client HTML file!');
+        } catch (err) {
+          setExportFeedback('Download blocked in preview.');
+        }
+      });
+
+      // Escape key closes open modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('confirmationModal').classList.add('hidden');
+          document.getElementById('ownerModal').classList.add('hidden');
+          document.getElementById('configuratorModal').classList.add('hidden');
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      if (!appState.selectedServiceId && appState.data.services[0]) {
+        appState.selectedServiceId = appState.data.services[0].id;
+      }
+      applyBrandTheme();
+      bindAllEvents();
+      switchBookingPanel('showcase', false);
+      renderHeaderAndHero();
+      renderWorkGallery();
+      renderServiceCategoryFilters();
+      renderServicesList();
+      renderBookingCalendarPanel();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,3020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Catalog, Cart &amp; Order Ticket — Client Builder</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean commercial typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-color: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --accent-text: #047857;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .accent-bg {
+      background-color: var(--accent-color);
+    }
+
+    .accent-bg-hover:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .accent-text {
+      color: var(--accent-text);
+    }
+
+    .accent-soft-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    .accent-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    /* Custom dashed receipt edge for authentic order ticket feel */
+    .receipt-zigzag {
+      background-image: linear-gradient(135deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(225deg, #f8fafc 25%, transparent 25%);
+      background-position: 0 0;
+      background-size: 16px 16px;
+      height: 8px;
+    }
+
+    /* Clean print styling so only the order ticket prints cleanly */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #ticketModal,
+      #ticketModal *,
+      #printableTicketCard,
+      #printableTicketCard * {
+        visibility: visible;
+      }
+      #ticketModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #printableTicketCard {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Top Storefront Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Store Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          id="storeBadgeIcon"
+          class="w-10 h-10 rounded-xl accent-bg text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm overflow-hidden border border-slate-200/70"
+        >
+          🌿
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="headerStoreName" class="font-bold text-base sm:text-lg text-slate-900 truncate">
+              Verde &amp; Crumb Market
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium accent-soft-badge border">
+              WhatsApp Direct Order
+            </span>
+          </div>
+          <p id="headerStoreSub" class="text-xs text-slate-500 truncate">
+            Fresh daily batch • Order in seconds • Instant ticket
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls: Client Configurator & Cart Drawer Button -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          id="openConfiguratorBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
+          title="Open Client Configurator & Store Builder"
+        >
+          <span>🛠️</span>
+          <span class="hidden sm:inline">Client Configurator</span>
+          <span class="sm:hidden">Builder</span>
+        </button>
+
+        <button
+          id="openCartBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold accent-bg accent-bg-hover text-white shadow-sm transition cursor-pointer"
+        >
+          <span>🛒</span>
+          <span>Cart</span>
+          <span
+            id="headerCartCount"
+            class="inline-flex items-center justify-center min-w-[1.35rem] h-5 px-1.5 rounded-full text-xs font-bold bg-white accent-text"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Storefront Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Hero / Value Strip -->
+    <section class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 mb-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <p id="heroEyebrowText" class="text-xs font-semibold uppercase tracking-wider accent-text">
+          Fresh daily batch • Order in seconds • Instant ticket
+        </p>
+        <h2 id="heroHeadlineText" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          Browse items, build your order, and send straight to WhatsApp
+        </h2>
+        <p id="heroSubheadlineText" class="text-sm text-slate-600">
+          Customers pick products, choose pickup or delivery, generate a clean order receipt ticket, and send the formatted order directly to your WhatsApp number.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 shrink-0">
+        <span class="font-semibold text-slate-800">Active WhatsApp:</span>
+        <span id="activeWhatsappDisplay" class="font-mono accent-text font-semibold">+15552345678</span>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter Bar -->
+    <section class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- Category Pills -->
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative w-full md:w-80 shrink-0">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search products or descriptions..."
+          class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring transition"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="Clear search"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs px-1.5 py-0.5 rounded cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section aria-label="Product Catalog">
+      <div class="flex items-center justify-between mb-4">
+        <p id="resultsCountText" class="text-xs sm:text-sm text-slate-500 font-medium">
+          Showing products
+        </p>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Product cards rendered dynamically -->
+      </div>
+
+      <!-- Empty Search / Filter State -->
+      <div id="emptyCatalogState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center mt-4">
+        <div class="text-4xl mb-2">🛍️</div>
+        <h3 class="text-base font-bold text-slate-800">No matching products found</h3>
+        <p class="text-sm text-slate-500 mt-1">Try another search keyword or switch back to All Items.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-4 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold accent-bg accent-bg-hover text-white transition cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Built for small business catalog &amp; WhatsApp order workflows.</p>
+      <p>Click <span class="font-semibold text-slate-700">Client Configurator</span> at the top right to tailor every detail for a client.</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       CLIENT CONFIGURATOR / STORE BUILDER MODAL
+       ========================================================================= -->
+  <div
+    id="configuratorModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="configuratorModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6"
+  >
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <!-- Configurator Header -->
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">🛠️</span>
+          <div class="min-w-0">
+            <h2 id="configuratorModalTitle" class="text-sm sm:text-base font-bold truncate">
+              Client Configurator &amp; Catalog Builder
+            </h2>
+            <p class="text-xs text-slate-300 truncate">
+              Changes auto-save in your browser (localStorage) and update the storefront live
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="resetAllBuilderBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-rose-600/90 text-white transition cursor-pointer"
+            title="Restore original sample storefront"
+          >
+            Reset Sample
+          </button>
+          <button
+            id="closeConfiguratorBtn"
+            type="button"
+            aria-label="Close configurator"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Configurator Navigation Tabs -->
+      <div class="px-5 sm:px-6 pt-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button
+          type="button"
+          data-builder-tab="brand"
+          class="builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap cursor-pointer border-slate-900 text-slate-900 bg-white"
+        >
+          1. Brand &amp; Hero Copy
+        </button>
+        <button
+          type="button"
+          data-builder-tab="categories"
+          class="builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          2. Categories
+        </button>
+        <button
+          type="button"
+          data-builder-tab="products"
+          class="builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          3. Products &amp; Photos
+        </button>
+        <button
+          type="button"
+          data-builder-tab="export"
+          class="builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800"
+        >
+          4. Export &amp; Handoff
+        </button>
+      </div>
+
+      <!-- Configurator Scrollable Tab Content -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <!-- TAB 1: BRAND, LOGO, THEME & HERO COPY -->
+        <div id="builderTab-brand" class="builder-tab-panel space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Store Identity & Contact -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Store Identity &amp; WhatsApp</h3>
+
+              <div>
+                <label for="cfgStoreName" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Business / Store Name
+                </label>
+                <input
+                  id="cfgStoreName"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="cfgWhatsappNumber" class="block text-xs font-semibold text-slate-700 mb-1">
+                    WhatsApp Number (with country code)
+                  </label>
+                  <input
+                    id="cfgWhatsappNumber"
+                    type="text"
+                    placeholder="e.g., 59899123456"
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm font-mono text-slate-900 accent-ring"
+                  />
+                </div>
+
+                <div>
+                  <label for="cfgCurrencySymbol" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Currency Symbol
+                  </label>
+                  <input
+                    id="cfgCurrencySymbol"
+                    type="text"
+                    maxlength="6"
+                    placeholder="$ or € or U$S"
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgDeliveryFee" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Default Delivery Fee (0 for free delivery)
+                </label>
+                <input
+                  id="cfgDeliveryFee"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <!-- Accent Color Picker + Quick Swatches -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Brand Accent Color
+                </label>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input
+                    id="cfgAccentColorPicker"
+                    type="color"
+                    class="w-11 h-10 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer"
+                  />
+                  <input
+                    id="cfgAccentColorHex"
+                    type="text"
+                    maxlength="7"
+                    class="w-28 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 accent-ring"
+                  />
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-swatch="#059669" aria-label="Emerald" class="swatch-btn w-6 h-6 rounded-full bg-emerald-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-swatch="#2563eb" aria-label="Royal Blue" class="swatch-btn w-6 h-6 rounded-full bg-blue-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-swatch="#e11d48" aria-label="Rose Red" class="swatch-btn w-6 h-6 rounded-full bg-rose-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-swatch="#d97706" aria-label="Warm Amber" class="swatch-btn w-6 h-6 rounded-full bg-amber-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-swatch="#7c3aed" aria-label="Violet" class="swatch-btn w-6 h-6 rounded-full bg-violet-600 border border-white shadow-xs cursor-pointer"></button>
+                    <button type="button" data-swatch="#0f172a" aria-label="Charcoal" class="swatch-btn w-6 h-6 rounded-full bg-slate-900 border border-white shadow-xs cursor-pointer"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Brand Logo Upload / URL & Hero Copy -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Brand Logo &amp; Storefront Copy</h3>
+
+              <!-- Logo Preview + Upload + URL -->
+              <div class="flex items-start gap-4 bg-white border border-slate-200 rounded-xl p-3.5">
+                <div
+                  id="cfgLogoPreviewBox"
+                  class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl font-bold overflow-hidden shrink-0"
+                >
+                  🌿
+                </div>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label
+                      for="cfgLogoFileInput"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition"
+                    >
+                      <span>📤</span>
+                      <span>Upload Logo File</span>
+                    </label>
+                    <input
+                      id="cfgLogoFileInput"
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                    />
+                    <button
+                      id="cfgClearLogoBtn"
+                      type="button"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
+                    >
+                      Use Emoji
+                    </button>
+                  </div>
+                  <input
+                    id="cfgLogoUrlInput"
+                    type="text"
+                    placeholder="Or paste logo image URL (https://...)"
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 accent-ring"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgTagline" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Tagline / Eyebrow Badge
+                </label>
+                <input
+                  id="cfgTagline"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div>
+                <label for="cfgHeroHeadline" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Hero Headline
+                </label>
+                <input
+                  id="cfgHeroHeadline"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                />
+              </div>
+
+              <div>
+                <label for="cfgHeroSubheadline" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Hero Subheadline
+                </label>
+                <textarea
+                  id="cfgHeroSubheadline"
+                  rows="2"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring resize-none"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              id="saveBrandBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white shadow-sm transition cursor-pointer"
+            >
+              Apply Brand &amp; Copy Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: PRODUCT CATEGORIES MANAGER -->
+        <div id="builderTab-categories" class="builder-tab-panel hidden space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Add a New Category</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Categories appear as filter pills on the storefront and inside your product editor.
+              </p>
+            </div>
+
+            <form id="addCategoryForm" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="newCategoryNameInput"
+                type="text"
+                required
+                placeholder="e.g., Combos, Drinks, Merch, Services..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+              />
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer shrink-0"
+              >
+                + Add Category
+              </button>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Existing Categories</h3>
+            <p class="text-xs text-slate-500">
+              Renaming a category automatically updates products assigned to it. Deleting a category moves its products to <span class="font-semibold text-slate-700">General</span>.
+            </p>
+            <div id="builderCategoriesList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: FULL PRODUCT & IMAGE MANAGER -->
+        <div id="builderTab-products" class="builder-tab-panel hidden space-y-6">
+          <!-- Add / Edit Product Form Card -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="productFormTitle" class="text-sm font-extrabold text-slate-900">
+                  Add New Product
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Upload a product image file, paste an image URL, or choose an emoji icon.
+                </p>
+              </div>
+              <button
+                id="cancelEditProductBtn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 transition cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            </div>
+
+            <form id="productEditorForm" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <input id="editProductIdInput" type="hidden" />
+
+              <!-- Product Fields (7 cols) -->
+              <div class="lg:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="prodNameInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Product Name <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="prodNameInput"
+                      type="text"
+                      required
+                      placeholder="e.g., Iced Caramel Latte"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="prodCategorySelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Category <span class="text-rose-500">*</span>
+                    </label>
+                    <select
+                      id="prodCategorySelect"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    >
+                      <!-- Populated dynamically -->
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="prodPriceInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Price <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="prodPriceInput"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required
+                      placeholder="5.50"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="prodBadgeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Tag / Badge (Optional)
+                    </label>
+                    <input
+                      id="prodBadgeInput"
+                      type="text"
+                      placeholder="e.g., Best Seller"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="prodStockSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                      Availability
+                    </label>
+                    <select
+                      id="prodStockSelect"
+                      class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring"
+                    >
+                      <option value="true">In Stock (Available)</option>
+                      <option value="false">Sold Out / Unavailable</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="prodDescriptionInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    id="prodDescriptionInput"
+                    rows="2"
+                    placeholder="Short appetizing or helpful description for buyers..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 accent-ring resize-none"
+                  ></textarea>
+                </div>
+              </div>
+
+              <!-- Product Image / Emoji Uploader (5 cols) -->
+              <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                <div>
+                  <span class="block text-xs font-semibold text-slate-700 mb-2">
+                    Product Photo or Icon
+                  </span>
+                  <div class="flex items-center gap-3">
+                    <div
+                      id="prodImagePreviewBox"
+                      class="w-20 h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-3xl overflow-hidden shrink-0"
+                    >
+                      ☕
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <label
+                        for="prodImageFileInput"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition"
+                      >
+                        <span>📷</span>
+                        <span>Upload Photo</span>
+                      </label>
+                      <input
+                        id="prodImageFileInput"
+                        type="file"
+                        accept="image/*"
+                        class="hidden"
+                      />
+                      <div class="flex items-center gap-1.5">
+                        <label for="prodEmojiInput" class="text-[11px] text-slate-500">Emoji:</label>
+                        <input
+                          id="prodEmojiInput"
+                          type="text"
+                          maxlength="4"
+                          value="☕"
+                          class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center text-sm accent-ring"
+                        />
+                        <button
+                          id="prodClearImageBtn"
+                          type="button"
+                          class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                        >
+                          Use Emoji
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="prodImageUrlInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Or Paste Image URL
+                  </label>
+                  <input
+                    id="prodImageUrlInput"
+                    type="text"
+                    placeholder="https://images.unsplash.com/..."
+                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 accent-ring"
+                  />
+                </div>
+
+                <button
+                  id="submitProductFormBtn"
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl text-sm font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                >
+                  + Add Product to Catalog
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Existing Products Management Table / List -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">
+                Catalog Products (<span id="builderProductCount">0</span>)
+              </h3>
+            </div>
+            <div id="builderProductsList" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: JSON CONFIG & STANDALONE HTML EXPORT -->
+        <div id="builderTab-export" class="builder-tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- JSON Config Export / Import -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">Client JSON Config</h3>
+                  <p class="text-xs text-slate-500">Save or restore a client's exact store setup.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    id="copyJsonConfigBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                  >
+                    Copy JSON
+                  </button>
+                  <button
+                    id="downloadJsonConfigBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                  >
+                    Download .json
+                  </button>
+                </div>
+              </div>
+              <textarea
+                id="jsonConfigOutput"
+                rows="10"
+                readonly
+                class="w-full p-3 rounded-xl bg-white border border-slate-300 text-[11px] font-mono text-slate-700 focus:outline-none"
+              ></textarea>
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">Load saved JSON config:</span>
+                <div class="flex items-center gap-2">
+                  <label
+                    for="importJsonFileInput"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 cursor-pointer transition"
+                  >
+                    Import .json File
+                  </label>
+                  <input id="importJsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Standalone Pre-Configured HTML File Export -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Export Standalone Client HTML</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Download a ready-to-send single <code class="text-slate-800 font-semibold">.html</code> file with this client's brand name, logo, accent color, categories, products, and WhatsApp number already baked into the default configuration.
+                </p>
+                <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1 text-slate-600">
+                  <p><span class="font-semibold text-slate-800">Store:</span> <span id="exportSummaryStore">-</span></p>
+                  <p><span class="font-semibold text-slate-800">WhatsApp:</span> <span id="exportSummaryPhone">-</span></p>
+                  <p><span class="font-semibold text-slate-800">Categories &amp; Items:</span> <span id="exportSummaryCounts">-</span></p>
+                </div>
+                <p id="exportStatusMessage" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                <button
+                  id="copyStandaloneHtmlBtn"
+                  type="button"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                >
+                  📋 Copy Client HTML
+                </button>
+                <button
+                  id="downloadStandaloneHtmlBtn"
+                  type="button"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold accent-bg accent-bg-hover text-white transition cursor-pointer"
+                >
+                  ⬇️ Download Client .html
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CART DRAWER BACKDROP & SLIDE-OVER DRAWER
+       ========================================================================= -->
+  <div
+    id="cartBackdrop"
+    class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] hidden transition-opacity"
+  ></div>
+
+  <aside
+    id="cartDrawer"
+    aria-label="Shopping Cart and Order Summary"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <!-- Cart Header -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🛒</span>
+        <div>
+          <h2 class="font-bold text-base text-slate-900">Your Order Cart</h2>
+          <p id="drawerItemSummary" class="text-xs text-slate-500">0 items selected</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="clearCartBtn"
+          type="button"
+          class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+        >
+          Clear
+        </button>
+        <button
+          id="closeCartBtn"
+          type="button"
+          aria-label="Close cart"
+          class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Cart Body -->
+    <div id="cartScrollBody" class="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+      <!-- Empty Cart View -->
+      <div id="emptyCartView" class="py-12 text-center space-y-3">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-3xl flex items-center justify-center mx-auto">
+          🧺
+        </div>
+        <h3 class="font-bold text-slate-800 text-base">Your basket is currently empty</h3>
+        <p class="text-sm text-slate-500 max-w-xs mx-auto">
+          Add products from the catalog to build an order summary, print an order ticket, or send via WhatsApp.
+        </p>
+        <button
+          id="continueShoppingBtn"
+          type="button"
+          class="mt-2 inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold accent-bg accent-bg-hover text-white transition cursor-pointer"
+        >
+          Browse Catalog
+        </button>
+      </div>
+
+      <!-- Populated Cart Items + Order Summary Form -->
+      <div id="populatedCartView" class="hidden space-y-6">
+        <!-- Cart Line Items List -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Selected Items
+          </h3>
+          <div id="cartItemsList" class="space-y-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Order Summary & Checkout Details Section -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Order Summary &amp; Details</h3>
+            <span id="liveTicketBadge" class="text-xs font-mono font-semibold accent-soft-badge border px-2 py-0.5 rounded-md">
+              #ORD-0000
+            </span>
+          </div>
+
+          <!-- Customer Name Input -->
+          <div>
+            <label for="customerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Customer Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="customerNameInput"
+              type="text"
+              placeholder="e.g., Sofia Martinez"
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring"
+            />
+          </div>
+
+          <!-- Delivery or Pickup Toggle -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Fulfillment Method
+            </span>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="fulfillmentPickupBtn"
+                type="button"
+                data-method="Pickup"
+                class="fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 accent-bg text-white border-transparent shadow-xs"
+              >
+                <span>🏪</span>
+                <span>Store Pickup (Free)</span>
+              </button>
+              <button
+                id="fulfillmentDeliveryBtn"
+                type="button"
+                data-method="Delivery"
+                class="fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+              >
+                <span>🚚</span>
+                <span id="deliveryOptionLabel">Delivery (+$3.50)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Delivery Address (shown when Delivery is active) -->
+          <div id="deliveryAddressWrapper" class="hidden">
+            <label for="deliveryAddressInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Delivery Address / Neighborhood
+            </label>
+            <input
+              id="deliveryAddressInput"
+              type="text"
+              placeholder="Street, apartment, or landmark"
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring"
+            />
+          </div>
+
+          <!-- Optional Order Notes -->
+          <div>
+            <label for="orderNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Order Notes (Optional)
+            </label>
+            <textarea
+              id="orderNotesInput"
+              rows="2"
+              placeholder="e.g., Less ice, ring doorbell, gift note..."
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 accent-ring resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="border-t border-slate-200 pt-3 space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal</span>
+              <span id="summarySubtotal" class="font-medium text-slate-800">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span id="summaryFulfillmentLabel">Pickup Fee</span>
+              <span id="summaryFulfillmentFee" class="font-medium text-slate-800">$0.00</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+              <span>Total</span>
+              <span id="summaryTotal" class="accent-text">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Footer Action Buttons -->
+    <div id="cartFooterActions" class="hidden px-5 py-4 border-t border-slate-200 bg-white space-y-2.5">
+      <p id="cartValidationMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+      <button
+        id="sendWhatsappBtn"
+        type="button"
+        class="w-full py-3 px-4 rounded-xl font-bold text-sm accent-bg accent-bg-hover active:scale-[0.99] text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>💬</span>
+        <span>Send Order via WhatsApp</span>
+      </button>
+
+      <button
+        id="viewOrderTicketBtn"
+        type="button"
+        class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>🧾</span>
+        <span>View / Print Order Ticket</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       PRINTABLE / SHAREABLE ORDER TICKET MODAL
+       ========================================================================= -->
+  <div
+    id="ticketModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ticketModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center"
+  >
+    <div id="printableTicketCard" class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Modal Top Bar (hidden on print) -->
+      <div class="no-print px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>🧾</span>
+          <h2 id="ticketModalTitle" class="text-sm font-bold tracking-wide">Order Ticket Receipt</h2>
+        </div>
+        <button
+          id="closeTicketModalBtn"
+          type="button"
+          aria-label="Close order ticket"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Receipt Content Area -->
+      <div class="p-6 bg-slate-50/70">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <!-- Store & Ticket Header -->
+          <div class="text-center border-b border-dashed border-slate-300 pb-4">
+            <div id="ticketStoreLogoBox" class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 mx-auto mb-1.5 flex items-center justify-center text-2xl overflow-hidden">
+              🌿
+            </div>
+            <h3 id="ticketStoreName" class="text-lg font-extrabold text-slate-900">Verde &amp; Crumb Market</h3>
+            <p id="ticketStoreContact" class="text-xs text-slate-500 mt-0.5">WhatsApp: +15552345678</p>
+            <div class="mt-3 inline-flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span id="ticketIdDisplay" class="font-mono font-bold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-md">
+                Ticket #ORD-1042
+              </span>
+              <span id="ticketStatusBadge" class="font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-md">
+                Pending Confirmation
+              </span>
+            </div>
+            <p id="ticketDateTime" class="text-[11px] text-slate-400 mt-2">
+              Generated timestamp
+            </p>
+          </div>
+
+          <!-- Customer & Fulfillment Info -->
+          <div class="grid grid-cols-2 gap-3 text-xs border-b border-dashed border-slate-300 pb-4">
+            <div>
+              <span class="block text-slate-400 uppercase tracking-wider text-[10px] font-bold">Customer</span>
+              <span id="ticketCustomerName" class="font-semibold text-slate-800 break-words">Walk-in Customer</span>
+            </div>
+            <div class="text-right">
+              <span class="block text-slate-400 uppercase tracking-wider text-[10px] font-bold">Fulfillment</span>
+              <span id="ticketFulfillmentType" class="font-semibold text-slate-800">Store Pickup</span>
+            </div>
+            <div id="ticketAddressRow" class="col-span-2 hidden">
+              <span class="block text-slate-400 uppercase tracking-wider text-[10px] font-bold">Delivery Address</span>
+              <span id="ticketAddressText" class="font-medium text-slate-700 break-words"></span>
+            </div>
+          </div>
+
+          <!-- Itemized Lines -->
+          <div class="border-b border-dashed border-slate-300 pb-4">
+            <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <span>Item</span>
+              <span>Line Total</span>
+            </div>
+            <div id="ticketLineItems" class="space-y-2.5 text-xs">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Totals -->
+          <div class="space-y-1.5 text-xs border-b border-dashed border-slate-300 pb-4">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal</span>
+              <span id="ticketSubtotal" class="font-semibold text-slate-800">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span id="ticketFulfillmentFeeLabel">Fulfillment Fee</span>
+              <span id="ticketFulfillmentFee" class="font-semibold text-slate-800">$0.00</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-1.5">
+              <span>Total Due</span>
+              <span id="ticketTotal" class="accent-text">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Notes & Payment Status Note -->
+          <div class="space-y-2 text-xs">
+            <div id="ticketNotesBox" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Order Notes</span>
+              <p id="ticketNotesText" class="text-slate-700 whitespace-pre-line"></p>
+            </div>
+            <div class="accent-soft-badge border rounded-lg p-2.5 text-[11px]">
+              <span class="font-bold">Payment &amp; Status:</span> Awaiting order confirmation via WhatsApp. Payment arranged directly upon pickup or delivery.
+            </div>
+          </div>
+        </div>
+        <div class="receipt-zigzag opacity-70"></div>
+      </div>
+
+      <!-- Ticket Action Buttons (hidden on print) -->
+      <div class="no-print px-5 py-4 bg-white border-t border-slate-200 space-y-2.5">
+        <p id="ticketFeedbackBanner" class="hidden text-xs font-medium accent-soft-badge border rounded-lg px-3 py-2 text-center"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            id="printTicketBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>Print Ticket</span>
+          </button>
+
+          <button
+            id="copyTicketTextBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Copy Ticket</span>
+          </button>
+
+          <button
+            id="downloadTicketBtn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold accent-bg accent-bg-hover text-white transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>⬇️</span>
+            <span>Save Receipt</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-slate-700"
+  >
+    <span id="toastText">Updated</span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DEFAULT CLIENT CONFIG & PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'wa_catalog_client_builder_v1';
+
+    const DEFAULT_CONFIG = {
+      brand: {
+        storeName: 'Verde & Crumb Market',
+        storeEmoji: '🌿',
+        logoUrl: '', // Supports data URL from file upload or external image URL
+        accentColor: '#059669',
+        whatsappNumber: '15552345678',
+        currencySymbol: '$',
+        deliveryFee: 3.5,
+        tagline: 'Fresh daily batch • Order in seconds • Instant ticket',
+        heroHeadline: 'Browse items, build your order, and send straight to WhatsApp',
+        heroSubheadline:
+          'Customers pick products, choose pickup or delivery, generate a clean order receipt ticket, and send the formatted order directly to your WhatsApp number.'
+      },
+      categories: ['Bakery', 'Beverages', 'Savory & Deli', 'Pantry', 'Bundles', 'General'],
+      products: [
+        {
+          id: 'prod-1',
+          name: 'Artisan Sourdough Loaf',
+          category: 'Bakery',
+          price: 7.5,
+          emoji: '🥖',
+          imageUrl: '',
+          badge: 'Best Seller',
+          inStock: true,
+          description: 'Naturally leavened 24-hour fermented country loaf with crisp crust and open crumb.'
+        },
+        {
+          id: 'prod-2',
+          name: 'Cardamom Morning Buns (2pk)',
+          category: 'Bakery',
+          price: 6.25,
+          emoji: '🥐',
+          imageUrl: '',
+          badge: 'Fresh Today',
+          inStock: true,
+          description: 'Swirled brioche buns brushed with brown butter, freshly ground cardamom, and pearl sugar.'
+        },
+        {
+          id: 'prod-3',
+          name: 'Cold Brew Reserve (500ml)',
+          category: 'Beverages',
+          price: 4.75,
+          emoji: '🧊',
+          imageUrl: '',
+          badge: null,
+          inStock: true,
+          description: 'Slow-steeped single-origin cold brew with tasting notes of dark chocolate and toasted hazelnut.'
+        },
+        {
+          id: 'prod-4',
+          name: 'Matcha Oat Latte Bottle',
+          category: 'Beverages',
+          price: 5.5,
+          emoji: '🍵',
+          imageUrl: '',
+          badge: 'Popular',
+          inStock: true,
+          description: 'Ceremonial-grade green tea whisked with creamy oat milk and a touch of wildflower honey.'
+        },
+        {
+          id: 'prod-5',
+          name: 'Roasted Pepper Hummus Box',
+          category: 'Savory & Deli',
+          price: 8.0,
+          emoji: '🥙',
+          imageUrl: '',
+          badge: null,
+          inStock: true,
+          description: 'Velvety chickpea dip topped with fire-roasted red peppers, olive oil, and warm pita triangles.'
+        },
+        {
+          id: 'prod-6',
+          name: 'Smoked Gouda & Herb Focaccia',
+          category: 'Savory & Deli',
+          price: 9.0,
+          emoji: '🫓',
+          imageUrl: '',
+          badge: 'Chef Pick',
+          inStock: true,
+          description: 'Olive-oil-rich focaccia baked with aged smoked gouda, rosemary, and flaky sea salt.'
+        },
+        {
+          id: 'prod-7',
+          name: 'Raw Wildflower Honey Jar',
+          category: 'Pantry',
+          price: 11.5,
+          emoji: '🍯',
+          imageUrl: '',
+          badge: null,
+          inStock: true,
+          description: 'Unfiltered local honey harvested in small batches—ideal for tea, toast, or cheese boards.'
+        },
+        {
+          id: 'prod-8',
+          name: 'Weekend Brunch Gift Box',
+          category: 'Bundles',
+          price: 24.0,
+          emoji: '🎁',
+          imageUrl: '',
+          badge: 'Save 15%',
+          inStock: true,
+          description: 'Includes 1 Sourdough Loaf, 2 Morning Buns, 1 Cold Brew Reserve, and 1 Hummus Box.'
+        }
+      ]
+    };
+
+    const state = {
+      config: cloneConfig(DEFAULT_CONFIG),
+      selectedCategory: 'All',
+      searchQuery: '',
+      cart: {}, // { [productId]: { productId, quantity } }
+      customerName: '',
+      fulfillmentMethod: 'Pickup', // 'Pickup' | 'Delivery'
+      deliveryAddress: '',
+      orderNotes: '',
+      ticketId: generateTicketId(),
+      ticketCreatedAt: new Date(),
+      builderDraftLogoUrl: '',
+      builderDraftProductImageUrl: ''
+    };
+
+    function cloneConfig(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
+      } catch (err) {
+        // Storage may be full if large base64 photos are uploaded; ignore safely
+      }
+    }
+
+    function loadConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.brand && Array.isArray(parsed.categories) && Array.isArray(parsed.products)) {
+          state.config = {
+            brand: { ...DEFAULT_CONFIG.brand, ...parsed.brand },
+            categories: parsed.categories.length ? parsed.categories : [...DEFAULT_CONFIG.categories],
+            products: parsed.products
+          };
+        }
+      } catch (err) {
+        state.config = cloneConfig(DEFAULT_CONFIG);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. THEME, FORMATTING & UTILITY HELPERS
+     * =========================================================================
+     */
+    function isValidHex(hex) {
+      return /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim());
+    }
+
+    function adjustHexShade(hex, percent) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, ((num >> 16) & 0xff) + Math.round(2.55 * percent)));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + Math.round(2.55 * percent)));
+      const b = Math.min(255, Math.max(0, (num & 0xff) + Math.round(2.55 * percent)));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function applyAccentTheme() {
+      const baseHex = isValidHex(state.config.brand.accentColor)
+        ? state.config.brand.accentColor
+        : DEFAULT_CONFIG.brand.accentColor;
+      const hoverHex = adjustHexShade(baseHex, -12);
+
+      document.documentElement.style.setProperty('--accent-color', baseHex);
+      document.documentElement.style.setProperty('--accent-hover', hoverHex);
+      document.documentElement.style.setProperty('--accent-text', hoverHex);
+      document.documentElement.style.setProperty('--accent-soft', `${baseHex}14`);
+      document.documentElement.style.setProperty('--accent-border', `${baseHex}44`);
+    }
+
+    function generateTicketId() {
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      return `#ORD-${randomNum}`;
+    }
+
+    function formatMoney(amount) {
+      const safeNum = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+      const symbol = state.config.brand.currencySymbol || '$';
+      return `${symbol}${safeNum.toFixed(2)}`;
+    }
+
+    function sanitizePhoneNumber(rawPhone) {
+      return String(rawPhone || '').replace(/\D/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getFallbackImageUrl(labelText, w = 400, h = 300) {
+      const cleanLabel = encodeURIComponent(String(labelText || 'Item').slice(0, 22));
+      return `https://placehold.co/${w}x${h}/f1f5f9/334155?text=${cleanLabel}`;
+    }
+
+    /**
+     * Renders either an uploaded/URL image or a styled emoji inside a container element.
+     */
+    function renderMediaIntoBox(boxEl, imageUrl, emoji, altText, imgClass = 'w-full h-full object-cover') {
+      if (!boxEl) return;
+      const trimmedUrl = String(imageUrl || '').trim();
+      if (trimmedUrl) {
+        const fallback = getFallbackImageUrl(altText, 240, 240);
+        boxEl.innerHTML = `<img src="${escapeHtml(trimmedUrl)}" alt="${escapeHtml(altText)}" class="${imgClass}" onerror="this.onerror=null;this.src='${fallback}';" />`;
+      } else {
+        boxEl.innerHTML = `<span class="select-none" role="img" aria-label="${escapeHtml(altText)}">${escapeHtml(emoji || '🛍️')}</span>`;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    /**
+     * Reads a selected image file into a Data URL for live preview & saving.
+     */
+    function readImageFileAsDataUrl(file, onSuccess) {
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Image is large (>2.5MB) — consider a smaller image for smooth saving');
+      }
+      try {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            onSuccess(reader.result);
+          }
+        };
+        reader.onerror = () => {
+          showToast('Could not read that image file');
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('File upload not supported in this context');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. CART & ORDER CALCULATIONS
+     * =========================================================================
+     */
+    function findProductById(productId) {
+      return state.config.products.find((p) => p.id === productId) || null;
+    }
+
+    function pruneInvalidCartItems() {
+      Object.keys(state.cart).forEach((pid) => {
+        const prod = findProductById(pid);
+        if (!prod || prod.inStock === false) {
+          delete state.cart[pid];
+        }
+      });
+    }
+
+    function getEnrichedCartArray() {
+      const list = [];
+      Object.values(state.cart).forEach((entry) => {
+        const product = findProductById(entry.productId);
+        if (product && entry.quantity > 0) {
+          list.push({ product, quantity: entry.quantity });
+        }
+      });
+      return list;
+    }
+
+    function getTotalItemCount() {
+      return getEnrichedCartArray().reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    function getSubtotal() {
+      return getEnrichedCartArray().reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    }
+
+    function getFulfillmentFee() {
+      if (getTotalItemCount() === 0) return 0;
+      return state.fulfillmentMethod === 'Delivery' ? Number(state.config.brand.deliveryFee || 0) : 0;
+    }
+
+    function getOrderTotal() {
+      return getSubtotal() + getFulfillmentFee();
+    }
+
+    function addToCart(productId) {
+      const product = findProductById(productId);
+      if (!product || product.inStock === false) {
+        showToast('This item is currently unavailable');
+        return;
+      }
+
+      if (state.cart[productId]) {
+        state.cart[productId].quantity += 1;
+      } else {
+        state.cart[productId] = { productId, quantity: 1 };
+      }
+
+      state.ticketCreatedAt = new Date();
+      clearCartValidation();
+      renderCartAndSummary();
+      renderProductGrid();
+      showToast(`Added "${product.name}" to cart`);
+    }
+
+    function updateCartQuantity(productId, delta) {
+      const item = state.cart[productId];
+      if (!item) return;
+
+      const nextQty = item.quantity + delta;
+      if (nextQty <= 0) {
+        delete state.cart[productId];
+      } else {
+        item.quantity = nextQty;
+      }
+
+      state.ticketCreatedAt = new Date();
+      clearCartValidation();
+      renderCartAndSummary();
+      renderProductGrid();
+    }
+
+    function removeCartItem(productId) {
+      if (!state.cart[productId]) return;
+      delete state.cart[productId];
+      state.ticketCreatedAt = new Date();
+      clearCartValidation();
+      renderCartAndSummary();
+      renderProductGrid();
+    }
+
+    function clearCart() {
+      state.cart = {};
+      state.ticketId = generateTicketId();
+      state.ticketCreatedAt = new Date();
+      clearCartValidation();
+      renderCartAndSummary();
+      renderProductGrid();
+      showToast('Cart cleared');
+    }
+
+    function clearCartValidation() {
+      const msgEl = document.getElementById('cartValidationMsg');
+      msgEl.classList.add('hidden');
+      msgEl.textContent = '';
+    }
+
+    function showCartValidation(message) {
+      const msgEl = document.getElementById('cartValidationMsg');
+      msgEl.textContent = message;
+      msgEl.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 4. STOREFRONT RENDERING (HEADER, HERO, CATEGORIES, PRODUCTS)
+     * =========================================================================
+     */
+    function renderStorefrontHeaderAndHero() {
+      const brand = state.config.brand;
+      document.title = `${brand.storeName} — WhatsApp Catalog & Order Ticket`;
+
+      const headerBadge = document.getElementById('storeBadgeIcon');
+      if (brand.logoUrl && brand.logoUrl.trim()) {
+        headerBadge.className =
+          'w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden border border-slate-200 shadow-2xs';
+        renderMediaIntoBox(headerBadge, brand.logoUrl, brand.storeEmoji, brand.storeName, 'w-full h-full object-contain p-0.5');
+      } else {
+        headerBadge.className =
+          'w-10 h-10 rounded-xl accent-bg text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm';
+        headerBadge.textContent = brand.storeEmoji || '🛍️';
+      }
+
+      document.getElementById('headerStoreName').textContent = brand.storeName;
+      document.getElementById('headerStoreSub').textContent = brand.tagline;
+      document.getElementById('heroEyebrowText').textContent = brand.tagline;
+      document.getElementById('heroHeadlineText').textContent = brand.heroHeadline;
+      document.getElementById('heroSubheadlineText').textContent = brand.heroSubheadline;
+
+      const cleanPhone = sanitizePhoneNumber(brand.whatsappNumber);
+      document.getElementById('activeWhatsappDisplay').textContent = cleanPhone
+        ? `+${cleanPhone}`
+        : 'Not configured';
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      const allCats = ['All', ...state.config.categories];
+
+      if (!allCats.includes(state.selectedCategory)) {
+        state.selectedCategory = 'All';
+      }
+
+      container.innerHTML = allCats
+        .map((category) => {
+          const isActive = state.selectedCategory === category;
+          const activeClasses = isActive
+            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `
+            <button
+              type="button"
+              data-category="${escapeHtml(category)}"
+              class="category-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition cursor-pointer ${activeClasses}"
+            >
+              ${escapeHtml(category)}
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.category-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.category;
+          renderCategoryFilters();
+          renderProductGrid();
+        });
+      });
+    }
+
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.config.products.filter((product) => {
+        const matchesCategory =
+          state.selectedCategory === 'All' || product.category === state.selectedCategory;
+        const matchesSearch =
+          !q ||
+          product.name.toLowerCase().includes(q) ||
+          (product.description || '').toLowerCase().includes(q) ||
+          (product.category || '').toLowerCase().includes(q);
+        return matchesCategory && matchesSearch;
+      });
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyCatalogState');
+      const countText = document.getElementById('resultsCountText');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+
+      const filtered = getFilteredProducts();
+      countText.textContent = `Showing ${filtered.length} ${
+        filtered.length === 1 ? 'product' : 'products'
+      }${state.selectedCategory !== 'All' ? ` in ${state.selectedCategory}` : ''}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered
+        .map((product) => {
+          const inCartEntry = state.cart[product.id];
+          const qtyInCart = inCartEntry ? inCartEntry.quantity : 0;
+          const isAvailable = product.inStock !== false;
+          const hasPhoto = Boolean(product.imageUrl && product.imageUrl.trim());
+          const fallbackImg = getFallbackImageUrl(product.name, 400, 240);
+
+          const mediaMarkup = hasPhoto
+            ? `<img src="${escapeHtml(product.imageUrl.trim())}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />`
+            : `<span class="text-5xl select-none" role="img" aria-label="${escapeHtml(product.name)}">${escapeHtml(product.emoji || '🛍️')}</span>`;
+
+          let actionControlHtml = '';
+          if (!isAvailable) {
+            actionControlHtml = `
+              <button
+                type="button"
+                disabled
+                class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+              >
+                Sold Out
+              </button>
+            `;
+          } else if (qtyInCart === 0) {
+            actionControlHtml = `
+              <button
+                type="button"
+                data-add-id="${escapeHtml(product.id)}"
+                class="add-product-btn w-full py-2.5 px-4 rounded-xl text-sm font-semibold accent-bg accent-bg-hover active:scale-[0.99] text-white transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>+</span>
+                <span>Add to Cart</span>
+              </button>
+            `;
+          } else {
+            actionControlHtml = `
+              <div class="flex items-center justify-between gap-2 accent-soft-badge border rounded-xl p-1">
+                <button
+                  type="button"
+                  data-qty-id="${escapeHtml(product.id)}"
+                  data-delta="-1"
+                  aria-label="Decrease quantity of ${escapeHtml(product.name)}"
+                  class="qty-adjust-btn w-9 h-9 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  class="open-cart-trigger text-xs sm:text-sm font-bold px-2 py-1 cursor-pointer"
+                  title="Open cart drawer"
+                >
+                  ${qtyInCart} in cart • View
+                </button>
+                <button
+                  type="button"
+                  data-qty-id="${escapeHtml(product.id)}"
+                  data-delta="1"
+                  aria-label="Increase quantity of ${escapeHtml(product.name)}"
+                  class="qty-adjust-btn w-9 h-9 rounded-lg accent-bg accent-bg-hover text-white font-bold flex items-center justify-center transition cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 transition ${
+              !isAvailable ? 'opacity-80' : ''
+            }">
+              <div>
+                <div class="relative h-36 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center mb-4 overflow-hidden">
+                  ${mediaMarkup}
+                  ${
+                    product.badge
+                      ? `<span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 border border-slate-200 shadow-2xs">${escapeHtml(product.badge)}</span>`
+                      : ''
+                  }
+                  ${
+                    !isAvailable
+                      ? `<span class="absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-2xs">Sold Out</span>`
+                      : ''
+                  }
+                  <span class="absolute bottom-2.5 right-2.5 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/90 text-slate-700 border border-slate-200/70">
+                    ${escapeHtml(product.category)}
+                  </span>
+                </div>
+
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(product.name)}</h3>
+                  <span class="font-extrabold text-slate-900 text-base shrink-0">${formatMoney(product.price)}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
+                  ${escapeHtml(product.description || '')}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100">
+                ${actionControlHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.add-product-btn').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.addId));
+      });
+
+      grid.querySelectorAll('.qty-adjust-btn').forEach((btn) => {
+        btn.addEventListener('click', () =>
+          updateCartQuantity(btn.dataset.qtyId, Number(btn.dataset.delta))
+        );
+      });
+
+      grid.querySelectorAll('.open-cart-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => openCartDrawer());
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 5. CART DRAWER & ORDER SUMMARY RENDERING
+     * =========================================================================
+     */
+    function openCartDrawer() {
+      const backdrop = document.getElementById('cartBackdrop');
+      const drawer = document.getElementById('cartDrawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCartDrawer() {
+      const backdrop = document.getElementById('cartBackdrop');
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        if (drawer.classList.contains('translate-x-full')) {
+          backdrop.classList.add('hidden');
+        }
+      }, 280);
+    }
+
+    function renderCartAndSummary() {
+      const itemCount = getTotalItemCount();
+      const cartArray = getEnrichedCartArray();
+
+      document.getElementById('headerCartCount').textContent = itemCount;
+      document.getElementById('drawerItemSummary').textContent =
+        itemCount === 0
+          ? '0 items selected'
+          : `${itemCount} ${itemCount === 1 ? 'item' : 'items'} selected`;
+
+      const emptyView = document.getElementById('emptyCartView');
+      const populatedView = document.getElementById('populatedCartView');
+      const footerActions = document.getElementById('cartFooterActions');
+      const clearCartBtn = document.getElementById('clearCartBtn');
+
+      if (cartArray.length === 0) {
+        emptyView.classList.remove('hidden');
+        populatedView.classList.add('hidden');
+        footerActions.classList.add('hidden');
+        clearCartBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+      populatedView.classList.remove('hidden');
+      footerActions.classList.remove('hidden');
+      clearCartBtn.classList.remove('hidden');
+
+      const listEl = document.getElementById('cartItemsList');
+      listEl.innerHTML = cartArray
+        .map(({ product, quantity }) => {
+          const lineTotal = product.price * quantity;
+          const hasPhoto = Boolean(product.imageUrl && product.imageUrl.trim());
+          const fallbackImg = getFallbackImageUrl(product.name, 120, 120);
+          const thumbHtml = hasPhoto
+            ? `<img src="${escapeHtml(product.imageUrl.trim())}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />`
+            : `<span class="text-xl">${escapeHtml(product.emoji || '🛍️')}</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  ${thumbHtml}
+                </span>
+                <div class="min-w-0">
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(product.name)}</h4>
+                  <p class="text-xs text-slate-500">
+                    ${formatMoney(product.price)} each • <span class="font-semibold text-slate-700">${formatMoney(lineTotal)}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-cart-qty-id="${escapeHtml(product.id)}"
+                  data-delta="-1"
+                  class="cart-qty-btn w-7 h-7 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer"
+                >
+                  −
+                </button>
+                <span class="w-6 text-center text-xs font-bold text-slate-900">${quantity}</span>
+                <button
+                  type="button"
+                  data-cart-qty-id="${escapeHtml(product.id)}"
+                  data-delta="1"
+                  class="cart-qty-btn w-7 h-7 rounded-lg accent-bg accent-bg-hover text-white font-bold text-xs flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  data-remove-id="${escapeHtml(product.id)}"
+                  aria-label="Remove ${escapeHtml(product.name)}"
+                  class="remove-item-btn ml-1 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs transition cursor-pointer"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.cart-qty-btn').forEach((btn) => {
+        btn.addEventListener('click', () =>
+          updateCartQuantity(btn.dataset.cartQtyId, Number(btn.dataset.delta))
+        );
+      });
+
+      listEl.querySelectorAll('.remove-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => removeCartItem(btn.dataset.removeId));
+      });
+
+      const pickupBtn = document.getElementById('fulfillmentPickupBtn');
+      const deliveryBtn = document.getElementById('fulfillmentDeliveryBtn');
+      const addressWrapper = document.getElementById('deliveryAddressWrapper');
+
+      document.getElementById('deliveryOptionLabel').textContent =
+        `Delivery (+${formatMoney(state.config.brand.deliveryFee)})`;
+
+      if (state.fulfillmentMethod === 'Delivery') {
+        deliveryBtn.className =
+          'fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 accent-bg text-white border-transparent shadow-xs';
+        pickupBtn.className =
+          'fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        addressWrapper.classList.remove('hidden');
+      } else {
+        pickupBtn.className =
+          'fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 accent-bg text-white border-transparent shadow-xs';
+        deliveryBtn.className =
+          'fulfillment-btn py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        addressWrapper.classList.add('hidden');
+      }
+
+      document.getElementById('liveTicketBadge').textContent = state.ticketId;
+      document.getElementById('summarySubtotal').textContent = formatMoney(getSubtotal());
+      document.getElementById('summaryFulfillmentLabel').textContent =
+        state.fulfillmentMethod === 'Delivery' ? 'Delivery Fee' : 'Pickup Fee';
+      document.getElementById('summaryFulfillmentFee').textContent = formatMoney(getFulfillmentFee());
+      document.getElementById('summaryTotal').textContent = formatMoney(getOrderTotal());
+    }
+
+    /**
+     * =========================================================================
+     * 6. ORDER TICKET & WHATSAPP MESSAGE BUILDERS
+     * =========================================================================
+     */
+    function formatTimestamp(dateObj) {
+      try {
+        return dateObj.toLocaleString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (err) {
+        return dateObj.toISOString();
+      }
+    }
+
+    function buildPlainTextTicket() {
+      const brand = state.config.brand;
+      const cartArray = getEnrichedCartArray();
+      const customerLabel = state.customerName.trim() || 'Guest Customer';
+      const timestamp = formatTimestamp(state.ticketCreatedAt);
+
+      const lines = [
+        `==============================`,
+        `${brand.storeName.toUpperCase()}`,
+        `ORDER TICKET ${state.ticketId}`,
+        `Date: ${timestamp}`,
+        `==============================`,
+        `Customer: ${customerLabel}`,
+        `Fulfillment: ${state.fulfillmentMethod}`
+      ];
+
+      if (state.fulfillmentMethod === 'Delivery' && state.deliveryAddress.trim()) {
+        lines.push(`Address: ${state.deliveryAddress.trim()}`);
+      }
+
+      lines.push(`------------------------------`, `ITEMS:`);
+      cartArray.forEach(({ product, quantity }) => {
+        const lineTotal = product.price * quantity;
+        lines.push(
+          `• ${quantity}x ${product.name} (${formatMoney(product.price)} ea) = ${formatMoney(lineTotal)}`
+        );
+      });
+
+      lines.push(
+        `------------------------------`,
+        `Subtotal: ${formatMoney(getSubtotal())}`,
+        `${state.fulfillmentMethod === 'Delivery' ? 'Delivery Fee' : 'Pickup Fee'}: ${formatMoney(getFulfillmentFee())}`,
+        `TOTAL: ${formatMoney(getOrderTotal())}`,
+        `------------------------------`
+      );
+
+      if (state.orderNotes.trim()) {
+        lines.push(`Notes: ${state.orderNotes.trim()}`);
+      }
+
+      lines.push(`Status: Pending Confirmation via WhatsApp`);
+      lines.push(`==============================`);
+
+      return lines.join('\n');
+    }
+
+    function buildWhatsappMessage() {
+      const brand = state.config.brand;
+      const cartArray = getEnrichedCartArray();
+      const customerLabel = state.customerName.trim() || 'Guest Customer';
+
+      const parts = [
+        `Hello *${brand.storeName}*! I would like to place an order (*${state.ticketId}*):`,
+        ``,
+        `*Customer:* ${customerLabel}`,
+        `*Fulfillment:* ${state.fulfillmentMethod}`
+      ];
+
+      if (state.fulfillmentMethod === 'Delivery' && state.deliveryAddress.trim()) {
+        parts.push(`*Address:* ${state.deliveryAddress.trim()}`);
+      }
+
+      parts.push(``, `*Order Items:*`);
+      cartArray.forEach(({ product, quantity }) => {
+        const lineTotal = product.price * quantity;
+        parts.push(`- ${quantity}x ${product.name} — ${formatMoney(lineTotal)}`);
+      });
+
+      parts.push(
+        ``,
+        `Subtotal: ${formatMoney(getSubtotal())}`,
+        `${state.fulfillmentMethod === 'Delivery' ? 'Delivery Fee' : 'Pickup Fee'}: ${formatMoney(getFulfillmentFee())}`,
+        `*Total: ${formatMoney(getOrderTotal())}*`
+      );
+
+      if (state.orderNotes.trim()) {
+        parts.push(``, `*Notes:* ${state.orderNotes.trim()}`);
+      }
+
+      return parts.join('\n');
+    }
+
+    function openOrderTicketModal() {
+      if (getTotalItemCount() === 0) {
+        showCartValidation('Please add at least one item before viewing the order ticket.');
+        return;
+      }
+
+      clearCartValidation();
+      const brand = state.config.brand;
+      const cartArray = getEnrichedCartArray();
+      const customerLabel = state.customerName.trim() || 'Guest Customer';
+      const formattedPhone = sanitizePhoneNumber(brand.whatsappNumber) || 'Not set';
+
+      const ticketLogoBox = document.getElementById('ticketStoreLogoBox');
+      renderMediaIntoBox(ticketLogoBox, brand.logoUrl, brand.storeEmoji, brand.storeName, 'w-full h-full object-contain p-0.5');
+
+      document.getElementById('ticketStoreName').textContent = brand.storeName;
+      document.getElementById('ticketStoreContact').textContent = `WhatsApp: +${formattedPhone}`;
+      document.getElementById('ticketIdDisplay').textContent = `Ticket ${state.ticketId}`;
+      document.getElementById('ticketDateTime').textContent = formatTimestamp(state.ticketCreatedAt);
+
+      document.getElementById('ticketCustomerName').textContent = customerLabel;
+      document.getElementById('ticketFulfillmentType').textContent =
+        state.fulfillmentMethod === 'Delivery' ? '🚚 Delivery' : '🏪 Store Pickup';
+
+      const addressRow = document.getElementById('ticketAddressRow');
+      const addressText = document.getElementById('ticketAddressText');
+      if (state.fulfillmentMethod === 'Delivery' && state.deliveryAddress.trim()) {
+        addressText.textContent = state.deliveryAddress.trim();
+        addressRow.classList.remove('hidden');
+      } else {
+        addressText.textContent = '';
+        addressRow.classList.add('hidden');
+      }
+
+      const itemsContainer = document.getElementById('ticketLineItems');
+      itemsContainer.innerHTML = cartArray
+        .map(({ product, quantity }) => {
+          const lineTotal = product.price * quantity;
+          return `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-800">
+                  <span class="font-mono accent-text">${quantity}x</span> ${escapeHtml(product.name)}
+                </p>
+                <p class="text-[11px] text-slate-400">${formatMoney(product.price)} each</p>
+              </div>
+              <span class="font-bold text-slate-900 shrink-0">${formatMoney(lineTotal)}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('ticketSubtotal').textContent = formatMoney(getSubtotal());
+      document.getElementById('ticketFulfillmentFeeLabel').textContent =
+        state.fulfillmentMethod === 'Delivery' ? 'Delivery Fee' : 'Pickup Fee';
+      document.getElementById('ticketFulfillmentFee').textContent = formatMoney(getFulfillmentFee());
+      document.getElementById('ticketTotal').textContent = formatMoney(getOrderTotal());
+
+      const notesBox = document.getElementById('ticketNotesBox');
+      const notesText = document.getElementById('ticketNotesText');
+      if (state.orderNotes.trim()) {
+        notesText.textContent = state.orderNotes.trim();
+        notesBox.classList.remove('hidden');
+      } else {
+        notesText.textContent = '';
+        notesBox.classList.add('hidden');
+      }
+
+      document.getElementById('ticketFeedbackBanner').classList.add('hidden');
+      document.getElementById('ticketModal').classList.remove('hidden');
+    }
+
+    function closeOrderTicketModal() {
+      document.getElementById('ticketModal').classList.add('hidden');
+    }
+
+    function showTicketFeedback(msg) {
+      const banner = document.getElementById('ticketFeedbackBanner');
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function copyTextToClipboard(text, onSuccess, onFail) {
+      try {
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = text;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(tempTextarea);
+        if (ok) {
+          onSuccess();
+        } else {
+          onFail();
+        }
+      } catch (err) {
+        onFail();
+      }
+    }
+
+    function copyTicketText() {
+      copyTextToClipboard(
+        buildPlainTextTicket(),
+        () => {
+          showTicketFeedback('Order ticket copied to clipboard!');
+          showToast('Order ticket copied');
+        },
+        () => {
+          showTicketFeedback('Could not auto-copy. Use Save Receipt or Print Ticket.');
+        }
+      );
+    }
+
+    function downloadTicketReceipt() {
+      try {
+        const content = buildPlainTextTicket();
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const cleanId = state.ticketId.replace(/[^a-zA-Z0-9_-]/g, '');
+        link.href = url;
+        link.download = `Order-Ticket-${cleanId || 'Receipt'}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showTicketFeedback('Receipt file downloaded!');
+        showToast('Receipt saved');
+      } catch (err) {
+        showTicketFeedback('Download blocked in preview. Use Print Ticket instead.');
+      }
+    }
+
+    function handleSendWhatsapp() {
+      if (getTotalItemCount() === 0) {
+        showCartValidation('Add at least one item to your cart before sending an order.');
+        return;
+      }
+
+      const cleanPhone = sanitizePhoneNumber(state.config.brand.whatsappNumber);
+      if (!cleanPhone || cleanPhone.length < 7) {
+        showCartValidation('Please set a valid WhatsApp phone number in Client Configurator first.');
+        return;
+      }
+
+      clearCartValidation();
+      const message = buildWhatsappMessage();
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('Opening WhatsApp order link...');
+    }
+
+    /**
+     * =========================================================================
+     * 7. CLIENT CONFIGURATOR / BUILDER LOGIC (BRAND, CATEGORIES, PRODUCTS, EXPORT)
+     * =========================================================================
+     */
+    function switchBuilderTab(tabName) {
+      document.querySelectorAll('.builder-tab-btn').forEach((btn) => {
+        const active = btn.dataset.builderTab === tabName;
+        btn.className = active
+          ? 'builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap cursor-pointer border-slate-900 text-slate-900 bg-white'
+          : 'builder-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer border-transparent text-slate-500 hover:text-slate-800';
+      });
+
+      document.querySelectorAll('.builder-tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `builderTab-${tabName}`);
+      });
+
+      if (tabName === 'categories') {
+        renderBuilderCategoriesList();
+      } else if (tabName === 'products') {
+        populateProductCategoryDropdown();
+        renderBuilderProductsList();
+      } else if (tabName === 'export') {
+        refreshExportTab();
+      }
+    }
+
+    function syncBrandFormFromState() {
+      const brand = state.config.brand;
+      document.getElementById('cfgStoreName').value = brand.storeName;
+      document.getElementById('cfgWhatsappNumber').value = brand.whatsappNumber;
+      document.getElementById('cfgCurrencySymbol').value = brand.currencySymbol;
+      document.getElementById('cfgDeliveryFee').value = brand.deliveryFee;
+      document.getElementById('cfgAccentColorPicker').value = brand.accentColor || '#059669';
+      document.getElementById('cfgAccentColorHex').value = brand.accentColor || '#059669';
+
+      state.builderDraftLogoUrl = brand.logoUrl || '';
+      document.getElementById('cfgLogoUrlInput').value = brand.logoUrl || '';
+      renderMediaIntoBox(
+        document.getElementById('cfgLogoPreviewBox'),
+        state.builderDraftLogoUrl,
+        brand.storeEmoji,
+        brand.storeName,
+        'w-full h-full object-contain p-1'
+      );
+
+      document.getElementById('cfgTagline').value = brand.tagline;
+      document.getElementById('cfgHeroHeadline').value = brand.heroHeadline;
+      document.getElementById('cfgHeroSubheadline').value = brand.heroSubheadline;
+    }
+
+    function applyBrandFormToState() {
+      const rawHex = document.getElementById('cfgAccentColorHex').value.trim();
+      const pickerHex = document.getElementById('cfgAccentColorPicker').value;
+      const chosenHex = isValidHex(rawHex) ? rawHex : pickerHex;
+      const parsedFee = parseFloat(document.getElementById('cfgDeliveryFee').value);
+
+      state.config.brand = {
+        ...state.config.brand,
+        storeName: document.getElementById('cfgStoreName').value.trim() || DEFAULT_CONFIG.brand.storeName,
+        whatsappNumber:
+          document.getElementById('cfgWhatsappNumber').value.trim() || DEFAULT_CONFIG.brand.whatsappNumber,
+        currencySymbol:
+          document.getElementById('cfgCurrencySymbol').value.trim() || DEFAULT_CONFIG.brand.currencySymbol,
+        deliveryFee: Number.isFinite(parsedFee) && parsedFee >= 0 ? parsedFee : 0,
+        accentColor: chosenHex,
+        logoUrl: state.builderDraftLogoUrl.trim(),
+        tagline: document.getElementById('cfgTagline').value.trim() || DEFAULT_CONFIG.brand.tagline,
+        heroHeadline:
+          document.getElementById('cfgHeroHeadline').value.trim() || DEFAULT_CONFIG.brand.heroHeadline,
+        heroSubheadline:
+          document.getElementById('cfgHeroSubheadline').value.trim() || DEFAULT_CONFIG.brand.heroSubheadline
+      };
+
+      saveConfigToStorage();
+      applyAccentTheme();
+      renderStorefrontHeaderAndHero();
+      renderProductGrid();
+      renderCartAndSummary();
+      showToast('Brand & copy settings applied');
+    }
+
+    /* --- Categories Builder --- */
+    function renderBuilderCategoriesList() {
+      const container = document.getElementById('builderCategoriesList');
+      const categories = state.config.categories;
+
+      container.innerHTML = categories
+        .map((cat, idx) => {
+          const itemCount = state.config.products.filter((p) => p.category === cat).length;
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0 flex items-center gap-2">
+                <input
+                  type="text"
+                  data-cat-index="${idx}"
+                  value="${escapeHtml(cat)}"
+                  aria-label="Rename category ${escapeHtml(cat)}"
+                  class="cat-rename-input flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 accent-ring"
+                />
+                <span class="text-[11px] font-medium text-slate-400 shrink-0">
+                  ${itemCount} ${itemCount === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-save-cat-index="${idx}"
+                  class="save-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+                >
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  data-delete-cat-index="${idx}"
+                  ${categories.length <= 1 ? 'disabled' : ''}
+                  class="delete-cat-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+                  title="Delete category"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.save-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.saveCatIndex);
+          const input = container.querySelector(`.cat-rename-input[data-cat-index="${idx}"]`);
+          const nextName = (input ? input.value : '').trim();
+          const oldName = state.config.categories[idx];
+          if (!nextName || nextName === oldName) return;
+
+          if (state.config.categories.some((c, i) => i !== idx && c.toLowerCase() === nextName.toLowerCase())) {
+            showToast('That category name already exists');
+            return;
+          }
+
+          state.config.categories[idx] = nextName;
+          state.config.products.forEach((prod) => {
+            if (prod.category === oldName) {
+              prod.category = nextName;
+            }
+          });
+          if (state.selectedCategory === oldName) {
+            state.selectedCategory = nextName;
+          }
+
+          saveConfigToStorage();
+          renderCategoryFilters();
+          renderProductGrid();
+          renderBuilderCategoriesList();
+          populateProductCategoryDropdown();
+          showToast(`Renamed "${oldName}" to "${nextName}"`);
+        });
+      });
+
+      container.querySelectorAll('.delete-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.deleteCatIndex);
+          if (state.config.categories.length <= 1) return;
+          const removed = state.config.categories[idx];
+          state.config.categories.splice(idx, 1);
+
+          const fallbackCat = state.config.categories[0] || 'General';
+          state.config.products.forEach((prod) => {
+            if (prod.category === removed) {
+              prod.category = fallbackCat;
+            }
+          });
+          if (state.selectedCategory === removed) {
+            state.selectedCategory = 'All';
+          }
+
+          saveConfigToStorage();
+          renderCategoryFilters();
+          renderProductGrid();
+          renderBuilderCategoriesList();
+          populateProductCategoryDropdown();
+          showToast(`Removed category "${removed}"`);
+        });
+      });
+    }
+
+    /* --- Products & Images Builder --- */
+    function populateProductCategoryDropdown(selectedVal = null) {
+      const select = document.getElementById('prodCategorySelect');
+      const cats = state.config.categories.length ? state.config.categories : ['General'];
+      select.innerHTML = cats
+        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join('');
+      if (selectedVal && cats.includes(selectedVal)) {
+        select.value = selectedVal;
+      }
+    }
+
+    function updateProductEditorPreview() {
+      const emoji = document.getElementById('prodEmojiInput').value.trim() || '🛍️';
+      const name = document.getElementById('prodNameInput').value.trim() || 'Product';
+      renderMediaIntoBox(
+        document.getElementById('prodImagePreviewBox'),
+        state.builderDraftProductImageUrl,
+        emoji,
+        name,
+        'w-full h-full object-cover'
+      );
+    }
+
+    function resetProductFormToAddMode() {
+      document.getElementById('editProductIdInput').value = '';
+      document.getElementById('productFormTitle').textContent = 'Add New Product';
+      document.getElementById('submitProductFormBtn').textContent = '+ Add Product to Catalog';
+      document.getElementById('cancelEditProductBtn').classList.add('hidden');
+
+      document.getElementById('prodNameInput').value = '';
+      populateProductCategoryDropdown();
+      document.getElementById('prodPriceInput').value = '';
+      document.getElementById('prodBadgeInput').value = '';
+      document.getElementById('prodStockSelect').value = 'true';
+      document.getElementById('prodDescriptionInput').value = '';
+      document.getElementById('prodEmojiInput').value = '☕';
+      document.getElementById('prodImageUrlInput').value = '';
+      document.getElementById('prodImageFileInput').value = '';
+      state.builderDraftProductImageUrl = '';
+      updateProductEditorPreview();
+    }
+
+    function loadProductIntoEditor(productId) {
+      const prod = findProductById(productId);
+      if (!prod) return;
+
+      document.getElementById('editProductIdInput').value = prod.id;
+      document.getElementById('productFormTitle').textContent = `Editing: ${prod.name}`;
+      document.getElementById('submitProductFormBtn').textContent = 'Save Product Changes';
+      document.getElementById('cancelEditProductBtn').classList.remove('hidden');
+
+      document.getElementById('prodNameInput').value = prod.name;
+      populateProductCategoryDropdown(prod.category);
+      document.getElementById('prodPriceInput').value = prod.price;
+      document.getElementById('prodBadgeInput').value = prod.badge || '';
+      document.getElementById('prodStockSelect').value = prod.inStock === false ? 'false' : 'true';
+      document.getElementById('prodDescriptionInput').value = prod.description || '';
+      document.getElementById('prodEmojiInput').value = prod.emoji || '🛍️';
+
+      const imgVal = prod.imageUrl || '';
+      state.builderDraftProductImageUrl = imgVal;
+      document.getElementById('prodImageUrlInput').value = imgVal.startsWith('data:')
+        ? '(Uploaded image file)'
+        : imgVal;
+      updateProductEditorPreview();
+    }
+
+    function renderBuilderProductsList() {
+      const container = document.getElementById('builderProductsList');
+      const countEl = document.getElementById('builderProductCount');
+      const products = state.config.products;
+      countEl.textContent = products.length;
+
+      if (products.length === 0) {
+        container.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">No products yet. Use the form above to add your first item.</div>`;
+        return;
+      }
+
+      container.innerHTML = products
+        .map((prod) => {
+          const hasPhoto = Boolean(prod.imageUrl && prod.imageUrl.trim());
+          const fallbackImg = getFallbackImageUrl(prod.name, 100, 100);
+          const thumbHtml = hasPhoto
+            ? `<img src="${escapeHtml(prod.imageUrl.trim())}" alt="${escapeHtml(prod.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />`
+            : `<span class="text-xl">${escapeHtml(prod.emoji || '🛍️')}</span>`;
+          const isAvail = prod.inStock !== false;
+
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  ${thumbHtml}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(prod.name)}</h4>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${escapeHtml(prod.category)}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${formatMoney(prod.price)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      isAvail ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }">
+                      ${isAvail ? 'In Stock' : 'Sold Out'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 truncate">${escapeHtml(prod.description || '')}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <button
+                  type="button"
+                  data-toggle-stock-id="${escapeHtml(prod.id)}"
+                  class="toggle-stock-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+                >
+                  ${isAvail ? 'Mark Sold Out' : 'Mark In Stock'}
+                </button>
+                <button
+                  type="button"
+                  data-edit-prod-id="${escapeHtml(prod.id)}"
+                  class="edit-prod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  data-delete-prod-id="${escapeHtml(prod.id)}"
+                  aria-label="Delete ${escapeHtml(prod.name)}"
+                  class="delete-prod-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.toggle-stock-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const prod = findProductById(btn.dataset.toggleStockId);
+          if (!prod) return;
+          prod.inStock = prod.inStock === false ? true : false;
+          if (!prod.inStock) {
+            pruneInvalidCartItems();
+          }
+          saveConfigToStorage();
+          renderProductGrid();
+          renderCartAndSummary();
+          renderBuilderProductsList();
+          showToast(`${prod.name} marked ${prod.inStock ? 'In Stock' : 'Sold Out'}`);
+        });
+      });
+
+      container.querySelectorAll('.edit-prod-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadProductIntoEditor(btn.dataset.editProdId);
+          document.getElementById('productEditorForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      container.querySelectorAll('.delete-prod-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.deleteProdId;
+          const prod = findProductById(targetId);
+          state.config.products = state.config.products.filter((p) => p.id !== targetId);
+          delete state.cart[targetId];
+          if (document.getElementById('editProductIdInput').value === targetId) {
+            resetProductFormToAddMode();
+          }
+          saveConfigToStorage();
+          renderProductGrid();
+          renderCartAndSummary();
+          renderBuilderProductsList();
+          renderBuilderCategoriesList();
+          showToast(`Deleted "${prod ? prod.name : 'product'}"`);
+        });
+      });
+    }
+
+    /* --- JSON & Standalone HTML Export --- */
+    function refreshExportTab() {
+      const jsonStr = JSON.stringify(state.config, null, 2);
+      document.getElementById('jsonConfigOutput').value = jsonStr;
+      document.getElementById('exportSummaryStore').textContent = state.config.brand.storeName;
+      document.getElementById('exportSummaryPhone').textContent =
+        `+${sanitizePhoneNumber(state.config.brand.whatsappNumber) || 'Not set'}`;
+      document.getElementById('exportSummaryCounts').textContent =
+        `${state.config.categories.length} categories • ${state.config.products.length} products`;
+      document.getElementById('exportStatusMessage').classList.add('hidden');
+    }
+
+    function setExportStatus(msg) {
+      const el = document.getElementById('exportStatusMessage');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    /**
+     * Generates a standalone HTML document where DEFAULT_CONFIG is replaced
+     * with the current client configuration so the exported file opens pre-tailored.
+     */
+    function buildStandaloneClientHtml() {
+      const fullHtml = `<!DOCTYPE html>\n${document.documentElement.outerHTML}`;
+      const serializedConfig = JSON.stringify(state.config, null, 2);
+      const startMarker = 'const DEFAULT_CONFIG = {';
+      const endMarker = '    const state = {';
+      const startIdx = fullHtml.indexOf(startMarker);
+      const endIdx = fullHtml.indexOf(endMarker);
+
+      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+        return (
+          fullHtml.slice(0, startIdx) +
+          `const DEFAULT_CONFIG = ${serializedConfig};\n\n` +
+          fullHtml.slice(endIdx)
+        );
+      }
+      return fullHtml;
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function openConfiguratorModal() {
+      syncBrandFormFromState();
+      switchBuilderTab('brand');
+      document.getElementById('configuratorModal').classList.remove('hidden');
+    }
+
+    function closeConfiguratorModal() {
+      document.getElementById('configuratorModal').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT BINDINGS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindEvents() {
+      // Search & Filter
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderProductGrid();
+      });
+
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        renderProductGrid();
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.selectedCategory = 'All';
+        state.searchQuery = '';
+        searchInput.value = '';
+        renderCategoryFilters();
+        renderProductGrid();
+      });
+
+      // Cart Drawer
+      document.getElementById('openCartBtn').addEventListener('click', openCartDrawer);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
+      document.getElementById('cartBackdrop').addEventListener('click', closeCartDrawer);
+      document.getElementById('continueShoppingBtn').addEventListener('click', closeCartDrawer);
+      document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+
+      document.getElementById('customerNameInput').addEventListener('input', (e) => {
+        state.customerName = e.target.value;
+        clearCartValidation();
+      });
+
+      document.getElementById('deliveryAddressInput').addEventListener('input', (e) => {
+        state.deliveryAddress = e.target.value;
+      });
+
+      document.getElementById('orderNotesInput').addEventListener('input', (e) => {
+        state.orderNotes = e.target.value;
+      });
+
+      document.getElementById('fulfillmentPickupBtn').addEventListener('click', () => {
+        state.fulfillmentMethod = 'Pickup';
+        renderCartAndSummary();
+      });
+
+      document.getElementById('fulfillmentDeliveryBtn').addEventListener('click', () => {
+        state.fulfillmentMethod = 'Delivery';
+        renderCartAndSummary();
+      });
+
+      document.getElementById('sendWhatsappBtn').addEventListener('click', handleSendWhatsapp);
+      document.getElementById('viewOrderTicketBtn').addEventListener('click', openOrderTicketModal);
+
+      // Ticket Modal
+      document.getElementById('closeTicketModalBtn').addEventListener('click', closeOrderTicketModal);
+      document.getElementById('ticketModal').addEventListener('click', (e) => {
+        if (e.target.id === 'ticketModal') closeOrderTicketModal();
+      });
+      document.getElementById('printTicketBtn').addEventListener('click', () => {
+        try {
+          window.print();
+        } catch (err) {
+          showTicketFeedback('Unable to launch print dialog in this view.');
+        }
+      });
+      document.getElementById('copyTicketTextBtn').addEventListener('click', copyTicketText);
+      document.getElementById('downloadTicketBtn').addEventListener('click', downloadTicketReceipt);
+
+      // Client Configurator Modal & Tabs
+      document.getElementById('openConfiguratorBtn').addEventListener('click', openConfiguratorModal);
+      document.getElementById('closeConfiguratorBtn').addEventListener('click', closeConfiguratorModal);
+      document.getElementById('configuratorModal').addEventListener('click', (e) => {
+        if (e.target.id === 'configuratorModal') closeConfiguratorModal();
+      });
+
+      document.querySelectorAll('.builder-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchBuilderTab(btn.dataset.builderTab));
+      });
+
+      // Reset entire config to sample
+      document.getElementById('resetAllBuilderBtn').addEventListener('click', () => {
+        state.config = cloneConfig(DEFAULT_CONFIG);
+        state.cart = {};
+        state.selectedCategory = 'All';
+        saveConfigToStorage();
+        applyAccentTheme();
+        syncBrandFormFromState();
+        resetProductFormToAddMode();
+        renderStorefrontHeaderAndHero();
+        renderCategoryFilters();
+        renderProductGrid();
+        renderCartAndSummary();
+        renderBuilderCategoriesList();
+        renderBuilderProductsList();
+        refreshExportTab();
+        showToast('Restored default sample store');
+      });
+
+      // Brand Color Picker & Swatches
+      const colorPicker = document.getElementById('cfgAccentColorPicker');
+      const colorHex = document.getElementById('cfgAccentColorHex');
+
+      colorPicker.addEventListener('input', (e) => {
+        colorHex.value = e.target.value;
+      });
+
+      colorHex.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (isValidHex(val)) {
+          colorPicker.value = val;
+        }
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hex = btn.dataset.swatch;
+          colorPicker.value = hex;
+          colorHex.value = hex;
+        });
+      });
+
+      // Brand Logo Upload & URL
+      document.getElementById('cfgLogoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readImageFileAsDataUrl(file, (dataUrl) => {
+          state.builderDraftLogoUrl = dataUrl;
+          document.getElementById('cfgLogoUrlInput').value = '(Uploaded logo file)';
+          renderMediaIntoBox(
+            document.getElementById('cfgLogoPreviewBox'),
+            state.builderDraftLogoUrl,
+            state.config.brand.storeEmoji,
+            state.config.brand.storeName,
+            'w-full h-full object-contain p-1'
+          );
+        });
+      });
+
+      document.getElementById('cfgLogoUrlInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val !== '(Uploaded logo file)') {
+          state.builderDraftLogoUrl = val;
+          renderMediaIntoBox(
+            document.getElementById('cfgLogoPreviewBox'),
+            state.builderDraftLogoUrl,
+            state.config.brand.storeEmoji,
+            state.config.brand.storeName,
+            'w-full h-full object-contain p-1'
+          );
+        }
+      });
+
+      document.getElementById('cfgClearLogoBtn').addEventListener('click', () => {
+        state.builderDraftLogoUrl = '';
+        document.getElementById('cfgLogoUrlInput').value = '';
+        document.getElementById('cfgLogoFileInput').value = '';
+        renderMediaIntoBox(
+          document.getElementById('cfgLogoPreviewBox'),
+          '',
+          state.config.brand.storeEmoji,
+          state.config.brand.storeName,
+          'w-full h-full object-contain p-1'
+        );
+      });
+
+      document.getElementById('saveBrandBtn').addEventListener('click', applyBrandFormToState);
+
+      // Add Category Form
+      document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newCategoryNameInput');
+        const newCat = input.value.trim();
+        if (!newCat) return;
+
+        if (state.config.categories.some((c) => c.toLowerCase() === newCat.toLowerCase())) {
+          showToast('Category already exists');
+          return;
+        }
+
+        state.config.categories.push(newCat);
+        input.value = '';
+        saveConfigToStorage();
+        renderCategoryFilters();
+        renderBuilderCategoriesList();
+        populateProductCategoryDropdown(newCat);
+        showToast(`Added category "${newCat}"`);
+      });
+
+      // Product Form Image Upload, URL, Emoji & Submit
+      document.getElementById('prodImageFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readImageFileAsDataUrl(file, (dataUrl) => {
+          state.builderDraftProductImageUrl = dataUrl;
+          document.getElementById('prodImageUrlInput').value = '(Uploaded photo file)';
+          updateProductEditorPreview();
+        });
+      });
+
+      document.getElementById('prodImageUrlInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val !== '(Uploaded photo file)') {
+          state.builderDraftProductImageUrl = val;
+          updateProductEditorPreview();
+        }
+      });
+
+      document.getElementById('prodEmojiInput').addEventListener('input', updateProductEditorPreview);
+      document.getElementById('prodNameInput').addEventListener('input', updateProductEditorPreview);
+
+      document.getElementById('prodClearImageBtn').addEventListener('click', () => {
+        state.builderDraftProductImageUrl = '';
+        document.getElementById('prodImageUrlInput').value = '';
+        document.getElementById('prodImageFileInput').value = '';
+        updateProductEditorPreview();
+      });
+
+      document.getElementById('cancelEditProductBtn').addEventListener('click', resetProductFormToAddMode);
+
+      document.getElementById('productEditorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('editProductIdInput').value.trim();
+        const name = document.getElementById('prodNameInput').value.trim();
+        const category = document.getElementById('prodCategorySelect').value || state.config.categories[0] || 'General';
+        const priceVal = parseFloat(document.getElementById('prodPriceInput').value);
+        const badgeVal = document.getElementById('prodBadgeInput').value.trim();
+        const inStock = document.getElementById('prodStockSelect').value !== 'false';
+        const description = document.getElementById('prodDescriptionInput').value.trim();
+        const emoji = document.getElementById('prodEmojiInput').value.trim() || '🛍️';
+        const urlField = document.getElementById('prodImageUrlInput').value.trim();
+
+        let finalImageUrl = state.builderDraftProductImageUrl.trim();
+        if (!finalImageUrl && urlField && urlField !== '(Uploaded photo file)') {
+          finalImageUrl = urlField;
+        }
+
+        if (!name) {
+          showToast('Please enter a product name');
+          return;
+        }
+
+        const safePrice = Number.isFinite(priceVal) && priceVal >= 0 ? priceVal : 0;
+
+        if (existingId) {
+          const target = findProductById(existingId);
+          if (target) {
+            target.name = name;
+            target.category = category;
+            target.price = safePrice;
+            target.badge = badgeVal || null;
+            target.inStock = inStock;
+            target.description = description;
+            target.emoji = emoji;
+            target.imageUrl = finalImageUrl;
+            if (!inStock) {
+              pruneInvalidCartItems();
+            }
+            saveConfigToStorage();
+            renderProductGrid();
+            renderCartAndSummary();
+            renderBuilderProductsList();
+            resetProductFormToAddMode();
+            showToast(`Updated "${name}"`);
+          }
+        } else {
+          const newProduct = {
+            id: `prod-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            name,
+            category,
+            price: safePrice,
+            emoji,
+            imageUrl: finalImageUrl,
+            badge: badgeVal || null,
+            inStock,
+            description
+          };
+          state.config.products.push(newProduct);
+          saveConfigToStorage();
+          renderProductGrid();
+          renderBuilderProductsList();
+          resetProductFormToAddMode();
+          showToast(`Added "${name}" to catalog`);
+        }
+      });
+
+      // Export & Import Handlers
+      document.getElementById('copyJsonConfigBtn').addEventListener('click', () => {
+        copyTextToClipboard(
+          JSON.stringify(state.config, null, 2),
+          () => {
+            setExportStatus('JSON config copied to clipboard.');
+            showToast('JSON config copied');
+          },
+          () => {
+            setExportStatus('Copy restricted in preview. Select and copy from the box.');
+          }
+        );
+      });
+
+      document.getElementById('downloadJsonConfigBtn').addEventListener('click', () => {
+        try {
+          const slug = (state.config.brand.storeName || 'client-store')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+          downloadFile(
+            `${slug || 'client-store'}-config.json`,
+            JSON.stringify(state.config, null, 2),
+            'application/json;charset=utf-8'
+          );
+          setExportStatus('Downloaded client JSON configuration.');
+          showToast('JSON config downloaded');
+        } catch (err) {
+          setExportStatus('Download blocked in preview.');
+        }
+      });
+
+      document.getElementById('importJsonFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !parsed.brand || !Array.isArray(parsed.products)) {
+              setExportStatus('Invalid config JSON structure.');
+              return;
+            }
+            state.config = {
+              brand: { ...DEFAULT_CONFIG.brand, ...parsed.brand },
+              categories:
+                Array.isArray(parsed.categories) && parsed.categories.length
+                  ? parsed.categories
+                  : [...DEFAULT_CONFIG.categories],
+              products: parsed.products
+            };
+            state.cart = {};
+            saveConfigToStorage();
+            applyAccentTheme();
+            syncBrandFormFromState();
+            renderStorefrontHeaderAndHero();
+            renderCategoryFilters();
+            renderProductGrid();
+            renderCartAndSummary();
+            refreshExportTab();
+            setExportStatus('Imported client JSON configuration successfully!');
+            showToast('Client config imported');
+          } catch (err) {
+            setExportStatus('Could not parse JSON file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('copyStandaloneHtmlBtn').addEventListener('click', () => {
+        const htmlContent = buildStandaloneClientHtml();
+        copyTextToClipboard(
+          htmlContent,
+          () => {
+            setExportStatus('Pre-configured client HTML copied to clipboard.');
+            showToast('Client HTML copied');
+          },
+          () => {
+            setExportStatus('Copy restricted in preview. Use Download Client .html instead.');
+          }
+        );
+      });
+
+      document.getElementById('downloadStandaloneHtmlBtn').addEventListener('click', () => {
+        try {
+          const slug = (state.config.brand.storeName || 'client-catalog')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+          const htmlContent = buildStandaloneClientHtml();
+          downloadFile(
+            `${slug || 'client-catalog'}-whatsapp-store.html`,
+            htmlContent,
+            'text/html;charset=utf-8'
+          );
+          setExportStatus('Downloaded standalone client HTML file.');
+          showToast('Standalone client HTML downloaded');
+        } catch (err) {
+          setExportStatus('Download blocked in preview.');
+        }
+      });
+
+      // Escape key closes active modal or cart drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const ticketModal = document.getElementById('ticketModal');
+          const configuratorModal = document.getElementById('configuratorModal');
+          if (!ticketModal.classList.contains('hidden')) {
+            closeOrderTicketModal();
+          } else if (!configuratorModal.classList.contains('hidden')) {
+            closeConfiguratorModal();
+          } else {
+            closeCartDrawer();
+          }
+        }
+      });
+    }
+
+    function seedDemoCart() {
+      const p1 = state.config.products[0];
+      const p3 = state.config.products[2];
+      const nextCart = {};
+      if (p1 && p1.inStock !== false) {
+        nextCart[p1.id] = { productId: p1.id, quantity: 2 };
+      }
+      if (p3 && p3.inStock !== false) {
+        nextCart[p3.id] = { productId: p3.id, quantity: 1 };
+      }
+      state.cart = nextCart;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadConfigFromStorage();
+      applyAccentTheme();
+      seedDemoCart();
+      bindEvents();
+      renderStorefrontHeaderAndHero();
+      renderCategoryFilters();
+      renderProductGrid();
+      renderCartAndSummary();
+    });
+  </script>
+</body>
+</html>
